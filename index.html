@@ -45,7 +45,12 @@
   .top-s{font-size:13px;color:var(--muted);font-weight:600}
   h1{font-family:var(--disp);font-size:28px;line-height:1.1;margin:2px 0 0;font-weight:700;letter-spacing:-.02em}
   .sub{color:var(--muted);font-size:13.5px;margin-top:5px}
-  .top-v{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--panel);border-radius:99px;padding:6px 10px;white-space:nowrap;box-shadow:var(--sombra)}
+  .top-v{display:flex;align-items:center;gap:6px;flex:none}
+  .top-v span{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--panel);border-radius:99px;padding:6px 10px;white-space:nowrap;box-shadow:var(--sombra)}
+  .top-v button{width:36px;height:36px;border-radius:99px;display:grid;place-items:center;background:var(--brand);color:#fff;box-shadow:var(--sombra)}
+  .top-v button svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .top-v button.girando svg{animation:gira .8s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
 
   /* cartão principal: a cor da barra e do selo diz como o mês está */
   .hero{background:var(--brand);color:#fff;border-radius:28px;padding:20px 20px 16px;margin-bottom:16px}
@@ -246,7 +251,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 80 de 22/11/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 81 de 22/11/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -266,7 +271,7 @@
     <h1 id="titulo">Fatura</h1>
     <div class="sub" id="sub"></div>
   </div>
-  <div class="top-v" id="topV"></div>
+  <div class="top-v"><span id="topV"></span><button id="btnAtualizar" title="Atualizar versão" aria-label="Atualizar para a versão mais recente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.4L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.4L20 16M20 20v-4h-4"/></svg></button></div>
 </header>
 
 <div class="seg" id="segContas" style="display:none">
@@ -357,7 +362,7 @@
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
 const ATUALIZADO = "22/11/2026";
-const VERSAO     = "80";   // muda a cada publicação — o aviso de atualização compara este número
+const VERSAO     = "81";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -1863,6 +1868,19 @@ function checarVersaoSilencioso(){
 }
 checarVersaoSilencioso();
 setInterval(checarVersaoSilencioso, 300000);
+/* botão ao lado da versão: busca a página nova sem cache e recarrega; se já está na última, avisa e fica como está */
+document.getElementById('btnAtualizar').onclick=function(){
+  const b=this, chip=document.getElementById('topV');
+  b.classList.add('girando');
+  fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'})
+    .then(r=>r.ok?r.text():Promise.reject())
+    .then(t=>{ const m=t.match(/const VERSAO\s*=\s*"([^"]+)"/);
+      if(m && m[1]!==VERSAO){ location.replace(location.pathname+'?v='+Date.now()); return; }
+      b.classList.remove('girando'); chip.textContent='v'+VERSAO+', a mais recente';
+      setTimeout(()=>{ chip.textContent='v'+VERSAO; },2500); })
+    .catch(()=>{ b.classList.remove('girando'); chip.textContent='sem conexão';
+      setTimeout(()=>{ chip.textContent='v'+VERSAO; },2500); });
+};
 </script>
 </body>
 </html>
