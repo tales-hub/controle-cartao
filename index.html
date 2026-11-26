@@ -251,7 +251,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 81 de 22/11/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 82 de 26/11/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -361,8 +361,8 @@
 
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
-const ATUALIZADO = "22/11/2026";
-const VERSAO     = "81";   // muda a cada publicação — o aviso de atualização compara este número
+const ATUALIZADO = "26/11/2026";
+const VERSAO     = "82";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -410,7 +410,7 @@ const CONTAS_DEF = [
 const VALORES = {
   /* set e out/26: valores já ajustados à mão (boletos reais). nov/26 → dez/27: planilha "Projeção Mensal" lida em 11/11/2026. */
   "aluguel-apto":  [19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700],
-  "cartao-itau":   [0,32250.72,28959.12,19554.28,10726.92,3514,1426,841,452,360,244,153,97,0,0,0],
+  "cartao-itau":   [0,32250.72,28959.12,26223.50,10726.92,3514,1426,841,452,360,244,153,97,0,0,0],
   "cartao-nubank": [7240,7000,7530.7,6690.05,5390.05,4739.3,3716.67,2643.79,2248.07,1636.66,1636.66,1636.66,0,0,0,0],
   "escola-miguel": [5957,5957,7725.85,7725.85,4724.42,4724.42,4724.42,6493.27,6493.27,6493.27,6493.27,6493.27,6493.27,6493.27,6493.27,6493.27],
   "sala-nicolle":  [3156.14,4000,3184.69,3200,3500,3500,3500,3500,3500,3500,3500,3500,3500,3500,3500,3500],
@@ -930,11 +930,24 @@ const CICLOS = [
       { data:"2026-11-21", desc:"Piazito", quem:"Tales", valor:80.00, cat:"Cuidados" },
       { data:"2026-11-21", desc:"Mercado Livre", quem:"Tales", valor:29.01, cat:"Compras" },
       { data:"2026-11-21", desc:"99food", quem:"Tales", valor:127.92, cat:"Alimentação" },
-      { data:"2026-11-21", desc:"Adidas", quem:"Nicolle", valor:114.99, parc:{n:1,de:3,total:344.98}, cat:"Compras" },
+      { data:"2026-11-21", desc:"Adidas", quem:"Nicolle", valor:115.00, parc:{n:1,de:3,total:344.98}, cat:"Compras" },
       { data:"2026-11-21", desc:"Alpargatas", quem:"Nicolle", valor:57.22, parc:{n:1,de:4,total:228.89}, cat:"Compras" },
       { data:"2026-11-22", desc:"99food", quem:"Tales", valor:146.96, cat:"Alimentação" },
       { data:"2026-11-22", desc:"Mercado Livre", quem:"Tales", valor:22.40, cat:"Compras" },
       { data:"2026-11-22", desc:"Oba Hortifruti Leopoldina", quem:"Tales", valor:181.58, cat:"Mercado" },
+      /* 23/11 — últimas compras da fatura Dez (tela "Fatura" do app em 26/11; fatura fechou em R$ 26.223,50).
+         A tela mostra "Amazon br 90,45 (Adicional)" em 23/11: tratada como a mesma compra já lançada em 19/11 — a confirmar. */
+      { data:"2026-11-23", desc:"Esfera Parking (valet)", quem:"Nicolle", valor:50.00, cat:"Transporte" },
+    ]
+  },
+  {
+    /* Fatura de JANEIRO: do dia seguinte ao fechamento da Dez (23/11) até 23/12 (fechamento previsto — conferir na fatura).
+       Meta R$ 15.000 (Tales, 26/11) → pesos 5:4 → ≈ R$ 528 por dia útil · ≈ R$ 423 por dia de fim de semana (22 úteis + 8 fds). */
+    id:"dez", label:"Jan", inicio:"2026-11-24", fim:"2026-12-23",
+    orcamento:15000, wUtil:5, wFds:4, limiteConfirmado:true,
+    regras:["≈ R$ 528 por dia útil · ≈ R$ 423 por dia de fim de semana","checkpoints 25→20% · 50→50% · 75→75% · 90→90%","monitorar terças e quintas"],
+    checkpoints:true,
+    lanc:[
     ]
   }
 ];
