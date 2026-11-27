@@ -251,7 +251,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 82 de 26/11/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 83 de 27/11/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -361,8 +361,8 @@
 
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
-const ATUALIZADO = "26/11/2026";
-const VERSAO     = "82";   // muda a cada publicação — o aviso de atualização compara este número
+const ATUALIZADO = "27/11/2026";
+const VERSAO     = "83";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -948,6 +948,22 @@ const CICLOS = [
     regras:["≈ R$ 528 por dia útil · ≈ R$ 423 por dia de fim de semana","checkpoints 25→20% · 50→50% · 75→75% · 90→90%","monitorar terças e quintas"],
     checkpoints:true,
     lanc:[
+      /* 24/11: Uber R$ 23,94 CANCELADA, não lançada. 25/11: "Anuidade Diferenci 09/12" R$ 105 é tarifa, fora do orçamento.
+         No app, as compras de 24/11 aparecem acima do divisor "Fatura fechada R$ 26.223,50" → são da fatura Jan. */
+      { data:"2026-11-24", desc:"Uber", quem:"Tales", valor:23.99, cat:"Transporte" },
+      { data:"2026-11-24", desc:"Oba Hortifruti Leopoldina", quem:"Tales", valor:37.82, cat:"Mercado" },
+      { data:"2026-11-24", desc:"99food", quem:"Tales", valor:104.90, cat:"Alimentação" },
+      { data:"2026-11-25", desc:"Clube Latam Pass", quem:"Tales", valor:356.80, cat:"Assinaturas" },
+      { data:"2026-11-25", desc:"Pep Comércio", quem:"Tales", valor:13.90, cat:"Mercado" },
+      { data:"2026-11-25", desc:"99food", quem:"Tales", valor:89.24, cat:"Alimentação" },
+      { data:"2026-11-26", desc:"Amazon Br", quem:"Nicolle", valor:48.91, parc:{n:1,de:6,total:293.46}, cat:"Compras" },
+      { data:"2026-11-26", desc:"iFood — Drogaria e Perfumaria", quem:"Nicolle", valor:111.55, cat:"Saúde" },
+      { data:"2026-11-26", desc:"iFood — Imifarma", quem:"Nicolle", valor:134.97, cat:"Saúde" },
+      { data:"2026-11-26", desc:"iFood", quem:"Nicolle", valor:33.99, cat:"Alimentação" },
+      { data:"2026-11-26", desc:"iFood", quem:"Nicolle", valor:25.79, cat:"Alimentação" },
+      { data:"2026-11-26", desc:"iFood (mercado)", quem:"Nicolle", valor:105.64, cat:"Mercado" },
+      { data:"2026-11-27", desc:"Padaria e restaurante", quem:"Tales", valor:32.14, cat:"Alimentação" },
+      { data:"2026-11-27", desc:"Madero", quem:"Tales", valor:144.00, cat:"Alimentação" },
     ]
   }
 ];
