@@ -251,7 +251,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 86 de 30/11/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 87 de 02/12/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -361,8 +361,8 @@
 
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
-const ATUALIZADO = "30/11/2026";
-const VERSAO     = "86";   // muda a cada publicação — o aviso de atualização compara este número
+const ATUALIZADO = "02/12/2026";
+const VERSAO     = "87";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -975,10 +975,13 @@ const CICLOS = [
       { data:"2026-11-28", desc:"Ri Happy", quem:"Tales", valor:54.99, cat:"Lazer" },
       { data:"2026-11-29", desc:"Oba Hortifruti Leopoldina", quem:"Tales", valor:65.40, cat:"Mercado" },
       { data:"2026-11-29", desc:"Pg *erc Magalhães Comércio", quem:"Tales", valor:215.11, parc:{n:1,de:3,total:645.32}, cat:"Compras" },
-      { data:"2026-11-30", desc:"Onix São Paulo", quem:"Nicolle", valor:524.49, parc:{n:1,de:6,total:3146.93}, cat:"Saúde" },
+      { data:"2026-11-30", desc:"Onix São Paulo", quem:"Nicolle", valor:524.53, parc:{n:1,de:6,total:3147.18}, cat:"Saúde" },
       { data:"2026-11-30", desc:"Drogaria São Paulo", quem:"Tales", valor:80.59, parc:{n:1,de:2,total:161.18}, cat:"Saúde" },
       { data:"2026-11-30", desc:"Oba Hortifruti Leopoldina", quem:"Tales", valor:81.03, cat:"Mercado" },
       { data:"2026-11-30", desc:"Beep Saúde", quem:"Nicolle", valor:313.00, parc:{n:1,de:3,total:939.00}, cat:"Saúde" },
+      { data:"2026-11-30", desc:"Gobr Comércio", quem:"Tales", valor:239.85, cat:"Mercado" },
+      /* 30/11: estorno "Mercadolivre*rmm" −R$ 54,90 (compra de 20/11, fatura Dez) — crédito, fora do orçamento pela regra */
+      { data:"2026-12-01", desc:"Mercado Livre (saúde)", quem:"Nicolle", valor:59.99, cat:"Saúde" },
     ]
   }
 ];
