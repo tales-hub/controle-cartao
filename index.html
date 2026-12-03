@@ -251,7 +251,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 87 de 02/12/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 88 de 03/12/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -361,8 +361,8 @@
 
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
-const ATUALIZADO = "02/12/2026";
-const VERSAO     = "87";   // muda a cada publicação — o aviso de atualização compara este número
+const ATUALIZADO = "03/12/2026";
+const VERSAO     = "88";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -460,6 +460,8 @@ const OFICIAL = {
   "2026-11:luz":           { pago:true },
   "2026-11:cartao-porto":  { pago:true },
   "2026-11:internet":      { pago:true },
+  /* fatura Itaú de dezembro (R$ 26.223,50) — "Fatura paga" em 03/12 no app */
+  "2026-12:cartao-itau":   { pago:true },
 };
 
 const CICLOS = [
@@ -982,6 +984,11 @@ const CICLOS = [
       { data:"2026-11-30", desc:"Gobr Comércio", quem:"Tales", valor:239.85, cat:"Mercado" },
       /* 30/11: estorno "Mercadolivre*rmm" −R$ 54,90 (compra de 20/11, fatura Dez) — crédito, fora do orçamento pela regra */
       { data:"2026-12-01", desc:"Mercado Livre (saúde)", quem:"Nicolle", valor:59.99, cat:"Saúde" },
+      { data:"2026-12-02", desc:"99food — Jeronimo", quem:"Nicolle", valor:107.73, cat:"Alimentação" },
+      { data:"2026-12-02", desc:"Amazon Marketplace", quem:"Nicolle", valor:55.25, parc:{n:1,de:6,total:331.49}, cat:"Compras" },
+      { data:"2026-12-02", desc:"Oba Hortifruti Leopoldina", quem:"Tales", valor:73.53, cat:"Mercado" },
+      { data:"2026-12-02", desc:"Italo Alunni", quem:"Tales", valor:75.00, cat:"Alimentação" },
+      { data:"2026-12-02", desc:"Romantielly Lima (feira)", quem:"Tales", valor:16.00, cat:"Mercado" },
     ]
   }
 ];
