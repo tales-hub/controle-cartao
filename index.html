@@ -251,7 +251,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 91 de 07/12/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 92 de 11/12/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -361,8 +361,8 @@
 
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
-const ATUALIZADO = "07/12/2026";
-const VERSAO     = "91";   // muda a cada publicação — o aviso de atualização compara este número
+const ATUALIZADO = "11/12/2026";
+const VERSAO     = "92";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -1000,8 +1000,29 @@ const CICLOS = [
       { data:"2026-12-07", desc:"Padaria e restaurante", quem:"Tales", valor:62.90, cat:"Alimentação" },
       { data:"2026-12-07", desc:"Uber", quem:"Tales", valor:20.94, cat:"Transporte" },
       { data:"2026-12-07", desc:"Shopee *cmjselect", quem:"Nicolle", valor:67.65, parc:{n:1,de:2,total:135.30}, cat:"Compras" },
-      { data:"2026-12-07", desc:"Gol Linhas Aéreas", quem:"Tales", valor:557.56, parc:{n:1,de:3,total:1672.68}, cat:"Lazer" },
+      { data:"2026-12-07", desc:"Gol Linhas Aéreas", quem:"Tales", valor:434.80, parc:{n:1,de:3,total:1304.40}, cat:"Lazer" }, // app mostrava 1.672,68 em 07/12; corrigido para 1.304,40 no print de 11/12
       { data:"2026-12-07", desc:"Uber", quem:"Tales", valor:18.95, cat:"Transporte" },
+      { data:"2026-12-07", desc:"Petit Let Eiteli", quem:"Tales", valor:71.43, cat:"Alimentação" },
+      { data:"2026-12-07", desc:"Uber", quem:"Tales", valor:12.98, cat:"Transporte" },
+      { data:"2026-12-07", desc:"Uber", quem:"Tales", valor:15.95, cat:"Transporte" },
+      { data:"2026-12-07", desc:"Oba Hortifruti Leopoldina", quem:"Tales", valor:256.73, cat:"Mercado" },
+      { data:"2026-12-08", desc:"iFood", quem:"Nicolle", valor:57.96, cat:"Alimentação" },
+      { data:"2026-12-08", desc:"Disney Plus", quem:"Tales", valor:69.90, cat:"Assinaturas" },
+      { data:"2026-12-08", desc:"Barbearia Piox", quem:"Tales", valor:65.00, cat:"Cuidados" },
+      { data:"2026-12-08", desc:"Shopee *shpstecnologia", quem:"Nicolle", valor:77.99, parc:{n:1,de:3,total:233.97}, cat:"Compras" },
+      { data:"2026-12-08", desc:"Amazon Br", quem:"Nicolle", valor:120.00, cat:"Compras" },
+      { data:"2026-12-09", desc:"Panvel Farmácias", quem:"Tales", valor:12.98, cat:"Saúde" },
+      { data:"2026-12-09", desc:"Mercado Livre", quem:"Nicolle", valor:47.88, cat:"Compras" },
+      { data:"2026-12-09", desc:"Diego Vieira de Lima (feira)", quem:"Tales", valor:10.00, cat:"Mercado" },
+      { data:"2026-12-10", desc:"Uber", quem:"Tales", valor:17.95, cat:"Transporte" },
+      { data:"2026-12-10", desc:"Uber", quem:"Tales", valor:25.93, cat:"Transporte" },
+      { data:"2026-12-10", desc:"Ri Happy Brinquedos", quem:"Tales", valor:30.00, parc:{n:1,de:3,total:89.99}, cat:"Compras" },
+      { data:"2026-12-10", desc:"Adcos", quem:"Tales", valor:95.77, parc:{n:1,de:3,total:287.30}, cat:"Cuidados" },
+      { data:"2026-12-10", desc:"Daiso Brasil", quem:"Tales", valor:156.92, cat:"Compras" },
+      { data:"2026-12-10", desc:"Lojas iPlace", quem:"Tales", valor:99.90, parc:{n:1,de:10,total:999.00}, cat:"Compras" },
+      { data:"2026-12-10", desc:"Opaque", quem:"Tales", valor:114.90, parc:{n:1,de:10,total:1149.00}, cat:"Cuidados" },
+      { data:"2026-12-10", desc:"Confeitaria Dama", quem:"Tales", valor:28.25, cat:"Alimentação" },
+      { data:"2026-12-11", desc:"Latam Airlines", quem:"Tales", valor:253.88, cat:"Lazer" },
     ]
   }
 ];
