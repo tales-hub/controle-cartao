@@ -260,7 +260,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 100 de 24/12/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 101 de 24/12/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -374,7 +374,7 @@
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
 const ATUALIZADO = "24/12/2026";
-const VERSAO     = "100";   // muda a cada publicação — o aviso de atualização compara este número
+const VERSAO     = "101";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -1291,6 +1291,33 @@ const PARC_BASE = { ciclo:"jan", corte:"2026-12-23", itens:[
 const CARTOES_EXTRA = [['nubank','Nubank'],['porto','Porto Seguro'],['rico','Rico']];
 const FATURAS_EXTRA = {
 };
+/* Parcelas dos outros cartões, no mesmo esquema do PARC_BASE (parcela n de `de` na fatura do ciclo `ciclo`; avança 1 por mês).
+   Nubank e Rico: CSVs da fatura de 01/02/2027 enviados pelo Tales em 24/12 (R$ 4.739,30 e R$ 660,76).
+   Porto Seguro: nunca tem parcelado, começa sempre em zero; o Tales informa o valor no fim de cada mês (→ FATURAS_EXTRA).
+   Um número em FATURAS_EXTRA para o cartão/mês SUBSTITUI a soma das parcelas (é a fatura real). */
+const PARC_EXTRA = {
+  nubank:{ ciclo:"jan", itens:[
+      { data:"2027-01-19", desc:"Tokstok Tokstok-642647", n:8, de:10, valor:395.72, quem:"Tales" },
+      { data:"2027-01-19", desc:"Hoteis.Com", n:9, de:12, valor:464.84, quem:"Tales" },
+      { data:"2027-01-17", desc:"Vindi *Alurmeditech", n:6, de:6, valor:360.13, quem:"Tales" },
+      { data:"2027-01-12", desc:"Paypal*Paypal *Denta", n:6, de:12, valor:308.33, quem:"Tales" },
+      { data:"2027-01-08", desc:"Opaque", n:9, de:10, valor:89.50, quem:"Tales" },
+      { data:"2027-01-04", desc:"Hotel Monrea*Monreale", n:10, de:10, valor:662.50, quem:"Tales" },
+      { data:"2027-01-03", desc:"Shopp Saude", n:6, de:12, valor:245.83, quem:"Tales" },
+      { data:"2027-01-02", desc:"Pontual Comerci", n:6, de:12, valor:732.50, quem:"Tales" },
+      { data:"2027-01-02", desc:"Bcmed", n:6, de:12, valor:350.00, quem:"Tales" },
+      { data:"2026-12-29", desc:"Onix Produtos", n:5, de:6, valor:364.66, quem:"Tales" },
+      { data:"2026-12-26", desc:"Estok Distribuidora e", n:9, de:10, valor:618.72, quem:"Tales" },
+      { data:"2026-12-25", desc:"Amazonmktplc*Frigelarc", n:9, de:12, valor:146.57, quem:"Tales" }
+  ]},
+  rico:{ ciclo:"jan", itens:[
+      { data:"2026-06-03", desc:"Leiturinha", n:8, de:12, valor:44.90, quem:"Tales" },
+      { data:"2026-10-19", desc:"Cordcell", n:4, de:18, valor:387.50, quem:"Tales" },
+      { data:"2026-11-23", desc:"Pg *Finclass", n:3, de:12, valor:29.90, quem:"Tales" },
+      { data:"2026-11-27", desc:"Localiza Rent A Car", n:2, de:3, valor:198.46, quem:"Tales" }
+  ]},
+  porto:{ ciclo:"jan", itens:[] }
+};
 const MESES_ABR=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 function iBase(){ return CICLOS.findIndex(x=>x.id===PARC_BASE.ciclo); }
 function rotuloIdx(i){
@@ -1310,13 +1337,19 @@ function faturaFutura(i){
     } });
   const itau=itens.reduce((s,x)=>s+x.valor,0);
   const r=rotuloIdx(i), ex=FATURAS_EXTRA[r.chave]||{};
-  const outros=CARTOES_EXTRA.map(([id,nome])=>({id,nome,valor:(typeof ex[id]==='number')?ex[id]:null}));
+  const outros=CARTOES_EXTRA.map(([id,nome])=>{
+    const pe=PARC_EXTRA[id]; let its=[];
+    if(pe){ const jj=i-CICLOS.findIndex(x=>x.id===pe.ciclo);
+      if(jj>=0) its=pe.itens.filter(q=>q.n+jj<=q.de).map(q=>({...q,n:q.n+jj,cartao:nome})); }
+    const real=typeof ex[id]==='number';
+    return { id, nome, itens:its, real, valor: real?ex[id]:(pe?its.reduce((a,q)=>a+q.valor,0):null) };
+  });
   const outrosTot=outros.reduce((s,o)=>s+(o.valor||0),0);
   return { i, ...r, itens, itau, outros, outrosTot, total:itau+outrosTot };
 }
 function linhasCartoes(f){
   return `<div class="fut-row"><span>Itaú<small>${f.itens.length} parcela${f.itens.length===1?'':'s'} já lançada${f.itens.length===1?'':'s'}</small></span><b>${brl(f.itau)}</b></div>`+
-    f.outros.map(o=>`<div class="fut-row"><span>${o.nome}</span>${o.valor===null?'<b class="esp">aguardando fatura</b>':`<b>${brl(o.valor)}</b>`}</div>`).join('')+
+    f.outros.map(o=>`<div class="fut-row"><span>${o.nome}<small>${o.real?'fatura informada':o.itens.length?`${o.itens.length} parcela${o.itens.length===1?'':'s'} já lançada${o.itens.length===1?'':'s'}`:o.valor===null?'':'sem parcelas, entra no fim do mês'}</small></span>${o.valor===null?'<b class="esp">aguardando fatura</b>':`<b>${brl(o.valor)}</b>`}</div>`).join('')+
     `<div class="fut-row tot"><span>Total já comprometido</span><b>${brl(f.total)}</b></div>`;
 }
 let futSel=0;   /* 0 = fatura vigente; 1, 2… = faturas seguintes (seletor no topo do Início) */
@@ -1455,7 +1488,7 @@ function render(){
   if(tela==='inicio'){
     const iVig=CICLOS.findIndex(x=>x.id===cicloVigente());
     const ops=[{i:iVig,nome:NOMES[CICLOS[iVig].label]||CICLOS[iVig].label}];
-    for(let i=iVig+1;i<iVig+13;i++){ const f=faturaFutura(i); if(!f||f.total<=0) break; ops.push({i,nome:NOMES[f.label]||f.label,f}); }
+    for(let i=iVig+1;i<iVig+12;i++){ const f=faturaFutura(i); if(!f||f.total<=0) break; ops.push({i,nome:NOMES[f.label]||f.label,f}); }
     if(futSel>=ops.length) futSel=0;
     cp.innerHTML = ops.length>1 ? ops.map((o,x)=>`<button class="pchip${x===futSel?' on':''}" data-x="${x}">${o.nome.replace(/^./,m=>m.toUpperCase())}</button>`).join('') : '';
     cp.querySelectorAll('.pchip').forEach(b=>b.onclick=()=>{ futSel=+b.dataset.x; render(); window.scrollTo(0,0); });
@@ -1469,13 +1502,13 @@ function render(){
       document.getElementById('saud').textContent='Faturas que vêm pela frente';
       document.getElementById('titulo').textContent=`Fatura de ${NOMES[f.label]||f.label}`;
       document.getElementById('sub').textContent=`prevista, vence em ${(NOMES[f.label]||f.label)} de ${f.ano}`;
-      const lista=f.itens.slice().sort((a,b)=>b.valor-a.valor);
+      const lista=f.itens.map(x=>({...x,cartao:'Itaú'})).concat(...f.outros.map(o=>o.itens)).sort((a,b)=>b.valor-a.valor);
       vf.style.display='block';
       vf.innerHTML=`
         <div class="hero">
           <div class="hero-top"><span>Já comprometido nesta fatura</span><span class="hero-dia">prevista</span></div>
           <div class="hero-val">${pt(f.total)}</div>
-          <div class="hleg"><span>Itaú parcelado ${brl(f.itau)}</span><span>${falta.length===f.outros.length?'outros cartões a enviar':`outros cartões ${brl(f.outrosTot)}`}</span></div>
+          <div class="hleg"><span>Itaú parcelado ${brl(f.itau)}</span><span>outros cartões ${brl(f.outrosTot)}</span></div>
         </div>
         <div class="card" style="margin-bottom:14px">
           <div class="lbl">Por cartão</div>
@@ -1483,8 +1516,8 @@ function render(){
           <div class="note">${falta.length?`Falta a fatura de ${falta.join(', ').replace(/, ([^,]*)$/,' e $1')}. `:''}As compras novas entram por cima deste valor quando a fatura abrir.</div>
         </div>
         <div class="card" style="margin-bottom:14px">
-          <div class="lbl">Parcelas do Itaú nesta fatura</div>
-          ${lista.map(l=>`<div class="fut-row"><span>${l.desc}<small>${l.n}ª de ${l.de} · ${l.quem}${l.n===l.de?' · última':''}</small></span><b>${brl(l.valor)}</b></div>`).join('')}
+          <div class="lbl">Parcelas já lançadas nesta fatura</div>
+          ${lista.map(l=>`<div class="fut-row"><span>${l.desc}<small>${l.cartao} · ${l.n}ª de ${l.de}${l.cartao==='Itaú'?' · '+l.quem:''}${l.n===l.de?' · última':''}</small></span><b>${brl(l.valor)}</b></div>`).join('')}
         </div>`;
       return;
     }
@@ -1599,7 +1632,7 @@ function render(){
 
   /* parcelas já comprometidas para o próximo ciclo */
   const fProx=(iBase()>=0)?faturaFutura(ciC+1):null;
-  const comp=fProx?{total:fProx.total,n:fProx.itens.length,lista:fProx.itens,fut:true}:comprometidoProximo(c);
+  const comp=fProx?{total:fProx.total,n:fProx.itens.length+fProx.outros.reduce((a,o)=>a+o.itens.length,0),lista:fProx.itens,fut:true}:comprometidoProximo(c);
 
   /* cartão principal */
   const stc = cor==='var(--bad)'?'bad':cor==='var(--warn)'?'warn':'ok';
