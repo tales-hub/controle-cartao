@@ -146,6 +146,8 @@
   .fut-row small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:1px}
   .fut-row .esp{color:var(--muted);font-weight:600;font-family:inherit;font-size:13px}
   .fut-row.tot{font-weight:700}
+  .fut-det{border-top:1px solid var(--line);margin-top:2px}
+  .fut-det summary{cursor:pointer;padding:12px 0;font-size:13.5px;font-weight:700;color:var(--brand)}
   .tag-local{font-size:10.5px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);padding:2px 7px;border-radius:99px;margin-left:4px}
   .vermais{display:block;width:100%;margin-top:4px;color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent);border-radius:16px;padding:14px;font-weight:700;font-size:14px}
   .del{color:var(--muted);padding:2px 6px;font-size:17px;line-height:1}
@@ -260,7 +262,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 101 de 24/12/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 102 de 24/12/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -374,7 +376,7 @@
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
 const ATUALIZADO = "24/12/2026";
-const VERSAO     = "101";   // muda a cada publicação — o aviso de atualização compara este número
+const VERSAO     = "102";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -1483,7 +1485,7 @@ function render(){
     if(contasSub==='pag') renderPagamentos(); else renderGeral();
     return;
   }
-  const c = CICLOS.find(x=>x.id===ativo) || CICLOS[0];
+  let c = CICLOS.find(x=>x.id===ativo) || CICLOS[0];
   document.getElementById('regras').style.display='';
   if(tela==='inicio'){
     const iVig=CICLOS.findIndex(x=>x.id===cicloVigente());
@@ -1492,7 +1494,8 @@ function render(){
     if(futSel>=ops.length) futSel=0;
     cp.innerHTML = ops.length>1 ? ops.map((o,x)=>`<button class="pchip${x===futSel?' on':''}" data-x="${x}">${o.nome.replace(/^./,m=>m.toUpperCase())}</button>`).join('') : '';
     cp.querySelectorAll('.pchip').forEach(b=>b.onclick=()=>{ futSel=+b.dataset.x; render(); window.scrollTo(0,0); });
-    if(futSel>0){
+    if(futSel>0 && ops[futSel].i<CICLOS.length){ c=CICLOS[ops[futSel].i]; }   /* fatura seguinte já criada: tela completa, igual à vigente */
+    else if(futSel>0){
       const f=ops[futSel].f;
       const pt=v=>{ const [a,b]=brl(v).split(','); return `${a}<small>,${b}</small>`; };
       const falta=f.outros.filter(o=>o.valor===null).map(o=>o.nome);
@@ -1613,7 +1616,7 @@ function render(){
   else if(gasto>orcTotal){cor='var(--bad)';rot='Estourou o orçamento';txt=`${brl(gasto-orcTotal)} acima do limite`;}
   else if(!futuroCiclo&&projecao>orcTotal*1.02){cor='var(--bad)';rot='Acima do plano';txt=`no ritmo atual, fecha ${brl(projecao-orcTotal)} acima`;}
   else if(!futuroCiclo&&gasto>esperado){cor='var(--warn)';rot='Atenção';txt=`${brl(gasto-esperado)} acima do previsto até hoje`;}
-  else if(futuroCiclo){rot='Ciclo ainda não começou';txt=`orçamento ${brl(orcTotal)} intacto`;}
+  else if(futuroCiclo){rot='Ciclo ainda não começou';txt=baseF?`começa em ${brl(fixo)} já comprometidos, com ${brl(orcVar)} livres para compras novas`:`orçamento ${brl(orcTotal)} intacto`;}
 
   /* checkpoint (setembro) */
   let chkHtml='';
@@ -1725,6 +1728,9 @@ function render(){
     <div class="card" id="cardParcelas" style="scroll-margin-top:16px;grid-column:1/-1">
       <div class="lbl">Já estava na fatura quando ela abriu</div>
       ${linhasCartoes(baseF)}
+      <details class="fut-det"><summary>Ver as parcelas, uma a uma</summary>
+        ${baseF.itens.map(x=>({...x,cartao:'Itaú'})).concat(...baseF.outros.map(o=>o.itens)).sort((a,b)=>b.valor-a.valor).map(l=>`<div class="fut-row"><span>${l.desc}<small>${l.cartao} · ${l.n}ª de ${l.de}${l.cartao==='Itaú'?' · '+l.quem:''}${l.n===l.de?' · última':''}</small></span><b>${brl(l.valor)}</b></div>`).join('')}
+      </details>
       <div class="note">A meta de ${brl(c.orcamento)} vale para as compras novas, por cima deste valor. Limite da fatura: <b>${brl(orcTotal)}</b>.</div>
     </div>`;
   }
