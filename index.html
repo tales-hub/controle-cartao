@@ -137,6 +137,15 @@
   .tx-v{font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .parcchip{font-size:11px;font-weight:700;color:var(--muted);background:var(--panel2);padding:1px 7px;border-radius:99px;margin-left:4px;white-space:nowrap}
   .parcchip.auto{color:var(--warn)}
+  .pchip{font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:99px;background:var(--panel);color:var(--muted);white-space:nowrap;box-shadow:var(--sombra)}
+  .pchip.on{background:var(--brand);color:#fff}
+  .fut-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14.5px}
+  .fut-row:first-child{border-top:0}
+  .fut-row>span{min-width:0;overflow-wrap:anywhere}
+  .fut-row b{font-family:var(--disp);white-space:nowrap}
+  .fut-row small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:1px}
+  .fut-row .esp{color:var(--muted);font-weight:600;font-family:inherit;font-size:13px}
+  .fut-row.tot{font-weight:700}
   .tag-local{font-size:10.5px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);padding:2px 7px;border-radius:99px;margin-left:4px}
   .vermais{display:block;width:100%;margin-top:4px;color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent);border-radius:16px;padding:14px;font-weight:700;font-size:14px}
   .del{color:var(--muted);padding:2px 6px;font-size:17px;line-height:1}
@@ -251,7 +260,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 99 de 24/12/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 100 de 24/12/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -277,6 +286,9 @@
 <div class="seg" id="segContas" style="display:none">
   <button data-s="pag">Contas do mês</button><button data-s="ger">Visão geral</button>
 </div>
+
+<div class="tabs" id="chipsProx" style="display:none"></div>
+<div id="viewFutura" style="display:none"></div>
 
 <div id="viewCartao">
 <div class="tabs h-inicio h-extrato" id="chipsFat"></div>
@@ -362,7 +374,7 @@
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
 const ATUALIZADO = "24/12/2026";
-const VERSAO     = "99";   // muda a cada publicação — o aviso de atualização compara este número
+const VERSAO     = "100";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -536,7 +548,7 @@ const CICLOS = [
       { data:"2026-09-01", desc:"Arruda estacionamento",      quem:"Tales", valor:25.00,  cat:"Transporte" },
       { data:"2026-09-02", desc:"Pet Supermarket",            quem:"Nicolle", valor:61.52, cat:"Pet" },
       { data:"2026-09-02", desc:"GH Fernandes Comercial",     quem:"Tales", valor:9.50,   cat:"Alimentação" },
-      { data:"2026-09-03", desc:"Fikbella Perfumaria", quem:"Tales", valor:45.16, parc:{n:1,de:6,total:270.98}, cat:"Cuidados" },
+      { data:"2026-09-03", desc:"Fikbella Perfumaria", quem:"Nicolle", valor:45.16, parc:{n:1,de:6,total:270.98}, cat:"Cuidados" },
       { data:"2026-09-03", desc:"Oba Hortifruti Leopoldina",  quem:"Tales", valor:28.67,  cat:"Mercado" },
       { data:"2026-09-04", desc:"Oba Hortifruti",             quem:"Tales", valor:138.98, cat:"Mercado" },
       { data:"2026-09-04", desc:"iFood — NP Farma",           quem:"Nicolle", valor:107.94, cat:"Saúde" },
@@ -592,7 +604,7 @@ const CICLOS = [
       { data:"2026-09-13", desc:"Shazam Soluções",            quem:"Tales", valor:88.00,  cat:"Compras" },
       { data:"2026-09-13", desc:"Zara Vila Lobos", quem:"Tales", valor:78.00, parc:{n:1,de:3,total:234.00}, cat:"Compras" },
       { data:"2026-09-13", desc:"Daiso Brasil",               quem:"Tales", valor:40.96,  cat:"Compras" },
-      { data:"2026-09-13", desc:"Ri Happy Brinquedos", quem:"Tales", valor:32.38, parc:{n:1,de:5,total:161.89}, cat:"Compras" },
+      { data:"2026-09-13", desc:"Ri Happy Brinquedos", quem:"Nicolle", valor:32.38, parc:{n:1,de:5,total:161.89}, cat:"Compras" },
       { data:"2026-09-14", desc:"Oba Hortifruti Leopoldina",  quem:"Tales", valor:424.65, cat:"Mercado" },
       { data:"2026-09-14", desc:"99food",                     quem:"Tales", valor:111.63, cat:"Alimentação" },
       { data:"2026-09-14", desc:"Mercado Livre *shopligh",    quem:"Tales", valor:38.97,  cat:"Compras" },
@@ -833,7 +845,7 @@ const CICLOS = [
       { data:"2026-11-01", desc:"Oba Hortifruti Leopoldina", quem:"Tales", valor:219.56, cat:"Mercado" },
       { data:"2026-11-01", desc:"Amazon Marketplace — Famivita", quem:"Nicolle", valor:55.88, parc:{n:1,de:7,total:391.16}, cat:"Saúde" },
       { data:"2026-11-02", desc:"Sams Club", quem:"Tales", valor:585.07, cat:"Mercado" },
-      { data:"2026-11-02", desc:"Sams Club", quem:"Tales", valor:426.14, parc:{n:1,de:3,total:1278.42}, cat:"Mercado" },
+      { data:"2026-11-02", desc:"Sams Club", quem:"Nicolle", valor:426.14, parc:{n:1,de:3,total:1278.42}, cat:"Mercado" },
       { data:"2026-11-02", desc:"99food — A Surf e Co", quem:"Nicolle", valor:135.99, cat:"Alimentação" },
       { data:"2026-11-02", desc:"Mares do Sul", quem:"Tales", valor:100.00, cat:"Transporte" },
       { data:"2026-11-02", desc:"Dacal Omati", quem:"Tales", valor:10.00, cat:"Casa" },
@@ -844,7 +856,7 @@ const CICLOS = [
       { data:"2026-11-03", desc:"Oba Hortifruti Leopoldina", quem:"Tales", valor:80.28, cat:"Mercado" },
       { data:"2026-11-03", desc:"Nonna Cica", quem:"Tales", valor:42.68, cat:"Alimentação" },
       { data:"2026-11-03", desc:"Amazon Br", quem:"Nicolle", valor:49.50, parc:{n:1,de:3,total:148.50}, cat:"Compras" },
-      { data:"2026-11-04", desc:"Rd Saúde Online", quem:"Tales", valor:147.22, parc:{n:1,de:6,total:883.32}, cat:"Saúde" },
+      { data:"2026-11-04", desc:"Rd Saúde Online", quem:"Nicolle", valor:147.22, parc:{n:1,de:6,total:883.32}, cat:"Saúde" },
       { data:"2026-11-04", desc:"Shopee *shpstecnologia", quem:"Nicolle", valor:113.02, cat:"Compras" },
       { data:"2026-11-05", desc:"Uber (pendente)", quem:"Tales", valor:24.93, cat:"Transporte" },
       { data:"2026-11-05", desc:"Uber (pendente)", quem:"Tales", valor:24.95, cat:"Transporte" },
@@ -853,7 +865,7 @@ const CICLOS = [
       { data:"2026-11-05", desc:"Drogasil", quem:"Tales", valor:60.88, cat:"Saúde" },
       { data:"2026-11-05", desc:"Uber (pendente)", quem:"Tales", valor:8.36, cat:"Transporte" },
       { data:"2026-11-05", desc:"Shopee *clickjashop", quem:"Nicolle", valor:114.40, cat:"Cuidados" },
-      { data:"2026-11-05", desc:"Mar de Sonhos Comércio", quem:"Tales", valor:105.40, parc:{n:1,de:6,total:632.40}, cat:"Compras" },
+      { data:"2026-11-05", desc:"Mar de Sonhos Comércio", quem:"Nicolle", valor:105.40, parc:{n:1,de:6,total:632.40}, cat:"Compras" },
       { data:"2026-11-05", desc:"Mp *samuelvonwolf", quem:"Tales", valor:50.00, cat:"Transporte" },
       { data:"2026-11-06", desc:"Uber (pendente)", quem:"Tales", valor:57.95, cat:"Transporte" },
       { data:"2026-11-06", desc:"Seara Alimentos", quem:"Tales", valor:228.08, parc:{n:1,de:4,total:912.32}, cat:"Mercado" },
@@ -915,7 +927,7 @@ const CICLOS = [
       { data:"2026-11-17", desc:"99food", quem:"Tales", valor:93.44, cat:"Alimentação" },
       { data:"2026-11-18", desc:"Uber (pendente)", quem:"Tales", valor:16.95, cat:"Transporte" },
       { data:"2026-11-18", desc:"O Boticário", quem:"Tales", valor:33.90, cat:"Cuidados" },
-      { data:"2026-11-18", desc:"Zara Villa Lobos", quem:"Tales", valor:45.09, parc:{n:1,de:3,total:135.27}, cat:"Compras" },
+      { data:"2026-11-18", desc:"Zara Villa Lobos", quem:"Nicolle", valor:45.09, parc:{n:1,de:3,total:135.27}, cat:"Compras" },
       { data:"2026-11-18", desc:"Renner Villa Lobos", quem:"Tales", valor:39.90, cat:"Compras" },
       { data:"2026-11-18", desc:"Frutaria Villa Lobos", quem:"Tales", valor:104.98, cat:"Alimentação" },
       { data:"2026-11-18", desc:"Daiso", quem:"Tales", valor:48.97, cat:"Compras" },
@@ -979,7 +991,7 @@ const CICLOS = [
       { data:"2026-11-29", desc:"Oba Hortifruti Leopoldina", quem:"Tales", valor:65.40, cat:"Mercado" },
       { data:"2026-11-29", desc:"Pg *erc Magalhães Comércio", quem:"Tales", valor:215.11, parc:{n:1,de:3,total:645.32}, cat:"Compras" },
       { data:"2026-11-30", desc:"Onix São Paulo", quem:"Nicolle", valor:524.53, parc:{n:1,de:6,total:3147.18}, cat:"Saúde" },
-      { data:"2026-11-30", desc:"Drogaria São Paulo", quem:"Tales", valor:80.59, parc:{n:1,de:2,total:161.18}, cat:"Saúde" },
+      { data:"2026-11-30", desc:"Drogaria São Paulo", quem:"Nicolle", valor:80.59, parc:{n:1,de:2,total:161.18}, cat:"Saúde" },
       { data:"2026-11-30", desc:"Oba Hortifruti Leopoldina", quem:"Tales", valor:81.03, cat:"Mercado" },
       { data:"2026-11-30", desc:"Beep Saúde", quem:"Nicolle", valor:313.00, parc:{n:1,de:3,total:939.00}, cat:"Saúde" },
       { data:"2026-11-30", desc:"Gobr Comércio", quem:"Tales", valor:239.85, cat:"Mercado" },
@@ -995,7 +1007,7 @@ const CICLOS = [
       { data:"2026-12-04", desc:"Total Pass", quem:"Nicolle", valor:699.90, cat:"Assinaturas" },
       { data:"2026-12-04", desc:"Sams Club", quem:"Nicolle", valor:696.24, cat:"Mercado" },
       { data:"2026-12-05", desc:"Lounge Coffee", quem:"Tales", valor:47.69, cat:"Alimentação" },
-      { data:"2026-12-05", desc:"Szs Leopoldina", quem:"Tales", valor:59.98, parc:{n:1,de:5,total:299.89}, cat:"Compras" },
+      { data:"2026-12-05", desc:"Szs Leopoldina", quem:"Nicolle", valor:59.98, parc:{n:1,de:5,total:299.89}, cat:"Compras" },
       { data:"2026-12-05", desc:"Candido Pereira Pet Shop", quem:"Tales", valor:160.00, cat:"Pet" },
       { data:"2026-12-06", desc:"99food — Raw Burger", quem:"Nicolle", valor:48.29, cat:"Alimentação" },
       { data:"2026-12-07", desc:"Padaria e restaurante", quem:"Tales", valor:62.90, cat:"Alimentação" },
@@ -1017,11 +1029,11 @@ const CICLOS = [
       { data:"2026-12-09", desc:"Diego Vieira de Lima (feira)", quem:"Tales", valor:10.00, cat:"Mercado" },
       { data:"2026-12-10", desc:"Uber", quem:"Tales", valor:17.95, cat:"Transporte" },
       { data:"2026-12-10", desc:"Uber", quem:"Tales", valor:25.93, cat:"Transporte" },
-      { data:"2026-12-10", desc:"Ri Happy Brinquedos", quem:"Tales", valor:30.00, parc:{n:1,de:3,total:89.99}, cat:"Compras" },
-      { data:"2026-12-10", desc:"Adcos", quem:"Tales", valor:95.77, parc:{n:1,de:3,total:287.30}, cat:"Cuidados" },
+      { data:"2026-12-10", desc:"Ri Happy Brinquedos", quem:"Nicolle", valor:30.00, parc:{n:1,de:3,total:89.99}, cat:"Compras" },
+      { data:"2026-12-10", desc:"Adcos", quem:"Nicolle", valor:95.77, parc:{n:1,de:3,total:287.30}, cat:"Cuidados" },
       { data:"2026-12-10", desc:"Daiso Brasil", quem:"Tales", valor:156.92, cat:"Compras" },
-      { data:"2026-12-10", desc:"Lojas iPlace", quem:"Tales", valor:99.90, parc:{n:1,de:10,total:999.00}, cat:"Compras" },
-      { data:"2026-12-10", desc:"Opaque", quem:"Tales", valor:114.90, parc:{n:1,de:10,total:1149.00}, cat:"Cuidados" },
+      { data:"2026-12-10", desc:"Lojas iPlace", quem:"Nicolle", valor:99.90, parc:{n:1,de:10,total:999.00}, cat:"Compras" },
+      { data:"2026-12-10", desc:"Opaque", quem:"Nicolle", valor:114.90, parc:{n:1,de:10,total:1149.00}, cat:"Cuidados" },
       { data:"2026-12-10", desc:"Confeitaria Dama", quem:"Tales", valor:28.25, cat:"Alimentação" },
       { data:"2026-12-11", desc:"Latam Airlines", quem:"Tales", valor:253.88, cat:"Lazer" },
       { data:"2026-12-11", desc:"iFood", quem:"Nicolle", valor:38.86, cat:"Alimentação" },
@@ -1040,7 +1052,7 @@ const CICLOS = [
       { data:"2026-12-14", desc:"Casa de Bolos Vila Leopoldina", quem:"Tales", valor:12.00, cat:"Alimentação" },
       { data:"2026-12-15", desc:"Ana Caroline (Anacarolinedos)", quem:"Tales", valor:255.00, cat:"Cuidados" },
       { data:"2026-12-15", desc:"Drogaria São Paulo", quem:"Tales", valor:58.58, cat:"Saúde" },
-      { data:"2026-12-15", desc:"Szs Leopoldina", quem:"Tales", valor:79.97, parc:{n:1,de:3,total:239.90}, cat:"Compras" },
+      { data:"2026-12-15", desc:"Szs Leopoldina", quem:"Nicolle", valor:79.97, parc:{n:1,de:3,total:239.90}, cat:"Compras" },
       { data:"2026-12-15", desc:"Barbearia Piox", quem:"Tales", valor:120.00, cat:"Cuidados" },
       { data:"2026-12-15", desc:"Pomar da Vila Lapa", quem:"Tales", valor:10.99, cat:"Mercado" },
       { data:"2026-12-15", desc:"iFood — Quattrata Pizzaria", quem:"Tales", valor:258.99, cat:"Alimentação" },
@@ -1052,7 +1064,7 @@ const CICLOS = [
       { data:"2026-12-16", desc:"Mercado Livre", quem:"Nicolle", valor:229.99, cat:"Compras" },
       { data:"2026-12-17", desc:"Uber", quem:"Tales", valor:13.94, cat:"Transporte" },
       { data:"2026-12-17", desc:"Nacional Parking", quem:"Tales", valor:21.00, cat:"Transporte" },
-      { data:"2026-12-17", desc:"Studio Anne (Studioannesob)", quem:"Tales", valor:124.63, parc:{n:1,de:8,total:997.00}, cat:"Cuidados" },
+      { data:"2026-12-17", desc:"Studio Anne (Studioannesob)", quem:"Nicolle", valor:124.63, parc:{n:1,de:8,total:997.00}, cat:"Cuidados" },
       { data:"2026-12-17", desc:"Beatriz Inacio", quem:"Tales", valor:200.00, cat:"Mercado" },
       { data:"2026-12-17", desc:"Trevo", quem:"Tales", valor:30.00, cat:"Transporte" },
       { data:"2026-12-17", desc:"Pep Comércio", quem:"Tales", valor:4.80, cat:"Mercado" },
@@ -1063,7 +1075,7 @@ const CICLOS = [
       { data:"2026-12-18", desc:"99food", quem:"Tales", valor:107.76, cat:"Alimentação" },
       { data:"2026-12-19", desc:"Oba Hortifruti Leopoldina", quem:"Tales", valor:49.99, cat:"Mercado" },
       { data:"2026-12-19", desc:"99food", quem:"Tales", valor:39.35, cat:"Alimentação" },
-      { data:"2026-12-19", desc:"Erina Flower", quem:"Tales", valor:83.45, parc:{n:1,de:2,total:166.90}, cat:"Casa" },
+      { data:"2026-12-19", desc:"Erina Flower", quem:"Nicolle", valor:83.45, parc:{n:1,de:2,total:166.90}, cat:"Casa" },
       { data:"2026-12-19", desc:"Erina Flower", quem:"Tales", valor:23.00, cat:"Casa" },
       { data:"2026-12-20", desc:"Bruno Modolo", quem:"Tales", valor:100.00, cat:"Compras" },
       { data:"2026-12-20", desc:"Luc Monteiro", quem:"Tales", valor:53.00, cat:"Lazer" },
@@ -1076,7 +1088,7 @@ const CICLOS = [
       { data:"2026-12-21", desc:"Semprepark (estacionamento)", quem:"Tales", valor:35.00, cat:"Transporte" },
       { data:"2026-12-21", desc:"Almeida Brinquedos", quem:"Tales", valor:22.50, cat:"Compras" },
       { data:"2026-12-21", desc:"Bacio di Latte", quem:"Tales", valor:29.95, cat:"Alimentação" },
-      { data:"2026-12-21", desc:"Ri Happy Brinquedos", quem:"Tales", valor:34.00, parc:{n:1,de:5,total:169.99}, cat:"Compras" },
+      { data:"2026-12-21", desc:"Ri Happy Brinquedos", quem:"Nicolle", valor:34.00, parc:{n:1,de:5,total:169.99}, cat:"Compras" },
       { data:"2026-12-21", desc:"Adcos", quem:"Tales", valor:76.05, parc:{n:1,de:4,total:304.20}, cat:"Cuidados" },
       { data:"2026-12-21", desc:"Easy Print", quem:"Tales", valor:22.00, cat:"Compras" },
       { data:"2026-12-22", desc:"99food", quem:"Tales", valor:85.60, cat:"Alimentação" },
@@ -1090,7 +1102,8 @@ const CICLOS = [
   },
   {
     /* Fatura de FEVEREIRO: 26/12 (melhor dia de compra, dito pelo Tales em 24/12) → 25/01 (fechamento previsto — conferir).
-       Meta R$ 15.000 PROVISÓRIA: igual à de janeiro, o Tales ainda não confirmou. 21 úteis + 10 fds → ≈ R$ 517 por dia útil · ≈ R$ 414 por dia de fds. */
+       Meta R$ 15.000 em COMPRAS NOVAS, acima do que já estiver comprometido no fechamento (Tales, 24/12): o ciclo começa
+       no valor já comprometido (PARC_BASE + FATURAS_EXTRA) e o limite é esse valor + 15.000. 21 úteis + 10 fds → ≈ R$ 517 por dia útil · ≈ R$ 414 por dia de fds. */
     id:"jan", label:"Fev", inicio:"2026-12-26", fim:"2027-01-25",
     orcamento:15000, wUtil:5, wFds:4, limiteConfirmado:true,
     regras:["≈ R$ 517 por dia útil · ≈ R$ 414 por dia de fim de semana","checkpoints 25→20% · 50→50% · 75→75% · 90→90%","monitorar terças e quintas"],
@@ -1192,6 +1205,122 @@ function chkPermitido(p){ for(let i=1;i<CHK.length;i++){ if(p<=CHK[i][0]){
 /* ---------- telas ---------- */
 /* Início = fatura vigente (é o que importa). Extrato = lançamentos da vigente. Contas = boletos do mês.
    Faturas = as que já fecharam. */
+/* ===== FATURAS FUTURAS (pedido do Tales em 24/12/2026) =====
+   PARC_BASE = parcelas que caem na fatura do ciclo `ciclo` (Fev/2027), lidas do arquivo "Fatura futura - Fevereiro 2027"
+   exportado do app do Itaú em 24/12 (subtotal R$ 7.870,88, 72 linhas) + as que ainda não tinham aparecido nele (fora:true).
+   Cada item é a parcela n de `de`; na fatura seguinte vira n+1, e some quando passa de `de`.
+   Compras parceladas com data POSTERIOR a `corte` entram sozinhas, a partir do `lanc` dos ciclos.
+   Ao receber um novo arquivo de fatura futura: substituir `itens`, `ciclo` e `corte`. */
+const PARC_BASE = { ciclo:"jan", corte:"2026-12-23", itens:[
+    { data:"2026-12-23", desc:"Hoteis.com", n:2, de:12, valor:456.94, quem:"Tales", fora:true },
+    { data:"2026-12-21", desc:"Democrata Ecommerce", n:2, de:6, valor:68.31, quem:"Tales" },
+    { data:"2026-12-21", desc:"Adcos", n:2, de:4, valor:76.05, quem:"Tales" },
+    { data:"2026-12-21", desc:"Ri Happy Brinquedos Lo", n:2, de:5, valor:34.03, quem:"Nicolle" },
+    { data:"2026-12-19", desc:"Erina Flower Importac", n:2, de:2, valor:83.45, quem:"Nicolle" },
+    { data:"2026-12-17", desc:"Studioannesob", n:2, de:8, valor:124.66, quem:"Nicolle" },
+    { data:"2026-12-16", desc:"Shopee *pontosdeencant", n:2, de:3, valor:68.61, quem:"Nicolle" },
+    { data:"2026-12-15", desc:"Amazonmktplc *amazon Br", n:2, de:6, valor:47.25, quem:"Nicolle" },
+    { data:"2026-12-15", desc:"Szs Leopoldina", n:2, de:3, valor:79.98, quem:"Nicolle" },
+    { data:"2026-12-10", desc:"Adcos", n:2, de:3, valor:95.78, quem:"Nicolle" },
+    { data:"2026-12-10", desc:"Ri Happy Brinquedos Lo", n:2, de:3, valor:30.01, quem:"Nicolle" },
+    { data:"2026-12-10", desc:"Opaque", n:2, de:10, valor:114.90, quem:"Nicolle" },
+    { data:"2026-12-10", desc:"Lojas Iplace", n:2, de:10, valor:99.90, quem:"Nicolle" },
+    { data:"2026-12-08", desc:"Shopee *shpstecnologia", n:2, de:3, valor:77.99, quem:"Nicolle" },
+    { data:"2026-12-07", desc:"Shopee *cmjselect", n:2, de:2, valor:67.65, quem:"Nicolle" },
+    { data:"2026-12-07", desc:"Gol Linhas A *lsomxm014", n:2, de:3, valor:434.80, quem:"Tales" },
+    { data:"2026-12-05", desc:"Szs Leopoldina", n:2, de:5, valor:60.01, quem:"Nicolle" },
+    { data:"2026-12-02", desc:"Amazonmktplc *amazon Br", n:2, de:6, valor:55.29, quem:"Nicolle" },
+    { data:"2026-11-30", desc:"Beep Saude", n:2, de:3, valor:313.00, quem:"Nicolle" },
+    { data:"2026-11-30", desc:"Drogaria Sao Paulo 402", n:2, de:2, valor:80.59, quem:"Nicolle" },
+    { data:"2026-11-30", desc:"Onix Sao Paulo", n:2, de:6, valor:524.53, quem:"Nicolle" },
+    { data:"2026-11-29", desc:"Pg *erc Magalhaes Come", n:2, de:3, valor:215.12, quem:"Tales" },
+    { data:"2026-11-28", desc:"Amazonmktplc *silveirag", n:2, de:7, valor:54.97, quem:"Nicolle" },
+    { data:"2026-11-28", desc:"Mercadolivre *ismafer", n:2, de:6, valor:35.15, quem:"Tales" },
+    { data:"2026-11-27", desc:"Seara Alimentos Ltda", n:2, de:4, valor:291.30, quem:"Tales" },
+    { data:"2026-11-26", desc:"Amazon Br *amazon Br", n:2, de:6, valor:48.91, quem:"Nicolle" },
+    { data:"2026-11-21", desc:"Alpargatas S.a.", n:3, de:4, valor:57.23, quem:"Nicolle" },
+    { data:"2026-11-21", desc:"Payu *adidas", n:3, de:3, valor:115.00, quem:"Nicolle" },
+    { data:"2026-11-21", desc:"Camp S Artigos Para Pr", n:3, de:5, valor:252.98, quem:"Tales" },
+    { data:"2026-11-18", desc:"Zara Vila Lobos", n:3, de:3, valor:45.09, quem:"Nicolle" },
+    { data:"2026-11-16", desc:"Amazon Br *amazon Br", n:3, de:4, valor:18.98, quem:"Nicolle" },
+    { data:"2026-11-16", desc:"E-com Hering", n:3, de:3, valor:53.03, quem:"Nicolle" },
+    { data:"2026-11-14", desc:"Democrata Ecommerce", n:3, de:6, valor:164.82, quem:"Tales" },
+    { data:"2026-11-12", desc:"Ec *linus", n:3, de:3, valor:104.70, quem:"Nicolle" },
+    { data:"2026-11-11", desc:"Amazonmktplc *comercioc", n:3, de:4, valor:35.23, quem:"Nicolle" },
+    { data:"2026-11-11", desc:"App *yuoolstore", n:3, de:8, valor:91.01, quem:"Tales" },
+    { data:"2026-11-10", desc:"Amazonmktplc *amazon Br", n:3, de:6, valor:47.15, quem:"Nicolle" },
+    { data:"2026-11-08", desc:"Pg *erc Magalhaes Come", n:3, de:3, valor:189.68, quem:"Tales" },
+    { data:"2026-11-06", desc:"Seara Alimentos Ltda", n:3, de:4, valor:228.08, quem:"Tales" },
+    { data:"2026-11-05", desc:"Mar De Sonhos Comercio", n:3, de:6, valor:105.40, quem:"Nicolle" },
+    { data:"2026-11-04", desc:"Rd Saude Online", n:3, de:6, valor:147.22, quem:"Nicolle" },
+    { data:"2026-11-03", desc:"Amazon Br *amazon Br", n:3, de:3, valor:49.50, quem:"Nicolle" },
+    { data:"2026-11-02", desc:"Sams Club Lj 4415", n:3, de:3, valor:426.14, quem:"Nicolle" },
+    { data:"2026-11-01", desc:"Amazonmktplc *famivitac", n:3, de:7, valor:55.88, quem:"Nicolle" },
+    { data:"2026-10-30", desc:"Mercadolivre *mercadol", n:3, de:4, valor:32.00, quem:"Nicolle" },
+    { data:"2026-10-24", desc:"Amazonmktplc *amazon Br", n:3, de:6, valor:38.66, quem:"Nicolle" },
+    { data:"2026-10-19", desc:"Amazonmktplc *amazon Br", n:4, de:6, valor:53.13, quem:"Nicolle" },
+    { data:"2026-10-12", desc:"Seara Alimentos Ltda", n:4, de:4, valor:219.44, quem:"Tales" },
+    { data:"2026-10-10", desc:"Amazonmktplc *planetaim", n:4, de:4, valor:31.99, quem:"Nicolle" },
+    { data:"2026-10-08", desc:"Ri Happy Brinquedos Lo", n:4, de:6, valor:30.83, quem:"Tales" },
+    { data:"2026-10-01", desc:"Seara Alimentos Ltda", n:4, de:4, valor:142.42, quem:"Tales" },
+    { data:"2026-09-28", desc:"Amazon Br *amazon Br", n:4, de:8, valor:24.76, quem:"Nicolle" },
+    { data:"2026-09-28", desc:"Mercadolivre *mercadol", n:4, de:7, valor:53.73, quem:"Nicolle" },
+    { data:"2026-09-27", desc:"Mercado *mercadolivre", n:4, de:10, valor:55.24, quem:"Tales" },
+    { data:"2026-09-13", desc:"Ri Happy Brinquedos Lo", n:5, de:5, valor:32.41, quem:"Nicolle" },
+    { data:"2026-09-11", desc:"Hmbrasil *hmbrasil", n:5, de:6, valor:58.30, quem:"Nicolle" },
+    { data:"2026-09-05", desc:"Vila Dos Smurfs Park", n:5, de:6, valor:67.06, quem:"Tales" },
+    { data:"2026-09-03", desc:"Fikbella Perfumaria Lt", n:5, de:6, valor:45.18, quem:"Nicolle" },
+    { data:"2026-08-28", desc:"Shopee *superxx", n:5, de:6, valor:63.66, quem:"Nicolle" },
+    { data:"2026-08-16", desc:"Shopee *multihobby", n:5, de:7, valor:62.20, quem:"Nicolle" },
+    { data:"2026-08-14", desc:"Onix Produtos", n:5, de:6, valor:260.47, quem:"Nicolle" },
+    { data:"2026-08-06", desc:"Brooksfield Fl 09-vlb", n:5, de:10, valor:91.98, quem:"Nicolle" },
+    { data:"2026-07-29", desc:"Mercadolivre *mercadol", n:5, de:12, valor:97.71, quem:"Nicolle" },
+    { data:"2026-07-22", desc:"Shopee *jylcromstore", n:6, de:6, valor:64.51, quem:"Nicolle" },
+    { data:"2026-07-21", desc:"Mercadolivre *2eletroi", n:6, de:8, valor:53.38, quem:"Nicolle" },
+    { data:"2026-07-12", desc:"Pbkids Brinquedos Ltda", n:6, de:6, valor:64.16, quem:"Tales" },
+    { data:"2026-05-14", desc:"Hoteis.com", n:8, de:12, valor:34.65, quem:"Tales" },
+    { data:"2026-05-14", desc:"Lj 27 Clovis Calcados", n:8, de:10, valor:29.07, quem:"Nicolle" },
+    { data:"2026-03-22", desc:"Hoteis.com", n:10, de:12, valor:55.34, quem:"Tales" },
+    { data:"2026-03-19", desc:"Buzinari", n:10, de:10, valor:451.00, quem:"Nicolle" },
+    { data:"2026-02-28", desc:"Anuidade Diferenciada", n:10, de:12, valor:105.00, quem:"Tales" },
+    { data:"2026-02-27", desc:"Amazon Br", n:10, de:10, valor:124.99, quem:"Nicolle" },
+    { data:"2026-02-08", desc:"Amazonmktplc *finoinoxi", n:11, de:12, valor:58.25, quem:"Nicolle" }
+]};
+/* Outros cartões: valor da fatura de cada um por mês de VENCIMENTO ("AAAA-MM"). O Tales manda as faturas a partir de fev/27.
+   Sem número = "aguardando fatura" (não soma). Ex.: "2027-02": { nubank:1234.56, porto:890.00, rico:456.78 } */
+const CARTOES_EXTRA = [['nubank','Nubank'],['porto','Porto Seguro'],['rico','Rico']];
+const FATURAS_EXTRA = {
+};
+const MESES_ABR=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function iBase(){ return CICLOS.findIndex(x=>x.id===PARC_BASE.ciclo); }
+function rotuloIdx(i){
+  const t=1+(i-iBase()), ano=2027+Math.floor(t/12), m=((t%12)+12)%12;   /* o ciclo-base vence em fev/2027 */
+  return { label:MESES_ABR[m], ano, chave:`${ano}-${String(m+1).padStart(2,'0')}` };
+}
+/* o que já está comprometido na fatura de índice i (i pode passar do fim de CICLOS) */
+function faturaFutura(i){
+  const ib=iBase(), j=i-ib; if(ib<0||j<0) return null;
+  const itens=[];
+  for(const p of PARC_BASE.itens){ const kk=p.n+j; if(kk<=p.de) itens.push({...p, n:kk}); }
+  CICLOS.forEach((c,ci)=>{ if(ci>=i) return;
+    const kk=i-ci+1;
+    for(const l of c.lanc.concat(locais().filter(l=>l.data>=c.inicio&&l.data<=c.fim))){
+      if(!l.parc||l.data<=PARC_BASE.corte||kk<2||kk>l.parc.de) continue;
+      itens.push({ data:l.data, desc:l.desc, quem:l.quem, valor:valorParcela(l.parc,kk), n:kk, de:l.parc.de, nova:true });
+    } });
+  const itau=itens.reduce((s,x)=>s+x.valor,0);
+  const r=rotuloIdx(i), ex=FATURAS_EXTRA[r.chave]||{};
+  const outros=CARTOES_EXTRA.map(([id,nome])=>({id,nome,valor:(typeof ex[id]==='number')?ex[id]:null}));
+  const outrosTot=outros.reduce((s,o)=>s+(o.valor||0),0);
+  return { i, ...r, itens, itau, outros, outrosTot, total:itau+outrosTot };
+}
+function linhasCartoes(f){
+  return `<div class="fut-row"><span>Itaú<small>${f.itens.length} parcela${f.itens.length===1?'':'s'} já lançada${f.itens.length===1?'':'s'}</small></span><b>${brl(f.itau)}</b></div>`+
+    f.outros.map(o=>`<div class="fut-row"><span>${o.nome}</span>${o.valor===null?'<b class="esp">aguardando fatura</b>':`<b>${brl(o.valor)}</b>`}</div>`).join('')+
+    `<div class="fut-row tot"><span>Total já comprometido</span><b>${brl(f.total)}</b></div>`;
+}
+let futSel=0;   /* 0 = fatura vigente; 1, 2… = faturas seguintes (seletor no topo do Início) */
+
 let ativo = null, tela='inicio', contasSub='pag';
 function cicloVigente(){
   const t=hojeISO();
@@ -1200,7 +1329,7 @@ function cicloVigente(){
 }
 function fechadas(){ const t=hojeISO(); return CICLOS.filter(c=>t>c.fim).reverse(); }
 function ir(t,id){
-  tela=t;
+  tela=t; futSel=0;
   if(t==='inicio'||t==='extrato') ativo=cicloVigente();
   if(t==='faturas'){ const f=fechadas();
     ativo = id || (f.some(c=>c.id===ativo)?ativo:(f[0]||CICLOS[0]).id); }
@@ -1307,6 +1436,9 @@ function renderNav(){
 function render(){
   renderNav();
   const emContas = tela==='contas';
+  const cp=document.getElementById('chipsProx'), vf=document.getElementById('viewFutura');
+  if(tela!=='inicio') futSel=0;
+  cp.style.display = tela==='inicio'?'':'none'; vf.style.display='none';
   document.getElementById('viewCartao').style.display  = emContas?'none':'block';
   document.getElementById('viewCartao2').style.display = emContas?'none':'block';
   document.getElementById('segContas').style.display   = emContas?'flex':'none';
@@ -1319,6 +1451,47 @@ function render(){
     return;
   }
   const c = CICLOS.find(x=>x.id===ativo) || CICLOS[0];
+  document.getElementById('regras').style.display='';
+  if(tela==='inicio'){
+    const iVig=CICLOS.findIndex(x=>x.id===cicloVigente());
+    const ops=[{i:iVig,nome:NOMES[CICLOS[iVig].label]||CICLOS[iVig].label}];
+    for(let i=iVig+1;i<iVig+13;i++){ const f=faturaFutura(i); if(!f||f.total<=0) break; ops.push({i,nome:NOMES[f.label]||f.label,f}); }
+    if(futSel>=ops.length) futSel=0;
+    cp.innerHTML = ops.length>1 ? ops.map((o,x)=>`<button class="pchip${x===futSel?' on':''}" data-x="${x}">${o.nome.replace(/^./,m=>m.toUpperCase())}</button>`).join('') : '';
+    cp.querySelectorAll('.pchip').forEach(b=>b.onclick=()=>{ futSel=+b.dataset.x; render(); window.scrollTo(0,0); });
+    if(futSel>0){
+      const f=ops[futSel].f;
+      const pt=v=>{ const [a,b]=brl(v).split(','); return `${a}<small>,${b}</small>`; };
+      const falta=f.outros.filter(o=>o.valor===null).map(o=>o.nome);
+      document.getElementById('viewCartao').style.display='none';
+      document.getElementById('viewCartao2').style.display='none';
+      document.getElementById('regras').style.display='none';
+      document.getElementById('saud').textContent='Faturas que vêm pela frente';
+      document.getElementById('titulo').textContent=`Fatura de ${NOMES[f.label]||f.label}`;
+      document.getElementById('sub').textContent=`prevista, vence em ${(NOMES[f.label]||f.label)} de ${f.ano}`;
+      const lista=f.itens.slice().sort((a,b)=>b.valor-a.valor);
+      vf.style.display='block';
+      vf.innerHTML=`
+        <div class="hero">
+          <div class="hero-top"><span>Já comprometido nesta fatura</span><span class="hero-dia">prevista</span></div>
+          <div class="hero-val">${pt(f.total)}</div>
+          <div class="hleg"><span>Itaú parcelado ${brl(f.itau)}</span><span>${falta.length===f.outros.length?'outros cartões a enviar':`outros cartões ${brl(f.outrosTot)}`}</span></div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="lbl">Por cartão</div>
+          ${linhasCartoes(f)}
+          <div class="note">${falta.length?`Falta a fatura de ${falta.join(', ').replace(/, ([^,]*)$/,' e $1')}. `:''}As compras novas entram por cima deste valor quando a fatura abrir.</div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="lbl">Parcelas do Itaú nesta fatura</div>
+          ${lista.map(l=>`<div class="fut-row"><span>${l.desc}<small>${l.n}ª de ${l.de} · ${l.quem}${l.n===l.de?' · última':''}</small></span><b>${brl(l.valor)}</b></div>`).join('')}
+        </div>`;
+      return;
+    }
+  }
+  const ciC=CICLOS.findIndex(x=>x.id===c.id);
+  const baseF=(iBase()>=0&&ciC>=iBase())?faturaFutura(ciC):null;   /* de Fev/27 em diante o ciclo já começa com o comprometido */
+  const baseTot=baseF?baseF.total:0;
   const {DIAS,frac} = cotas(c);
   const n=DIAS.length, HOJE=hojeISO();
   const dentro = HOJE>=c.inicio && HOJE<=c.fim;
@@ -1328,17 +1501,17 @@ function render(){
   const TODOS = lancDoCiclo(c);
   /* Parcelas herdadas de faturas anteriores são compromisso FIXO: já contam no gasto desde o
      dia 1 e saem do orçamento antes do plano diário. O ritmo é medido só no gasto variável. */
-  const fixo=TODOS.filter(l=>l.herdada).reduce((s,l)=>s+l.valor,0);
+  const fixo=TODOS.filter(l=>l.herdada).reduce((s,l)=>s+l.valor,0)+baseTot;
   /* verbas extras: cada uma é distribuída (pelos mesmos pesos útil/fds) só nos dias da sua janela */
   const extras=(c.extras||[]).map(e=>{
     const dias=DIAS.filter(x=>x>=e.de&&x<=e.ate), soma=dias.reduce((a,x)=>a+peso(c,x),0);
     return {...e, dias, porDia:x=>(x>=e.de&&x<=e.ate&&soma>0)?e.valor*peso(c,x)/soma:0};
   });
   const extrasTot=extras.reduce((a,e)=>a+e.valor,0);
-  const orcTotal=c.orcamento+extrasTot;
+  const orcTotal=c.orcamento+extrasTot+baseTot;
   const orcVar=Math.max(orcTotal-fixo,0);
   const somaPesos=DIAS.reduce((a,x)=>a+peso(c,x),0);
-  const orcBaseVar=Math.max(c.orcamento-fixo,0);
+  const orcBaseVar=Math.max(c.orcamento+baseTot-fixo,0);
   const qUtil=orcBaseVar*c.wUtil/somaPesos, qFds=orcBaseVar*c.wFds/somaPesos;   /* cotas do orçamento base */
   const cotaDia=x=>orcBaseVar*frac(x)+extras.reduce((a,e)=>a+e.porDia(x),0);
   const porDiaMap={}; TODOS.filter(l=>!l.herdada).forEach(l=>{porDiaMap[l.data]=(porDiaMap[l.data]||0)+l.valor});
@@ -1377,10 +1550,10 @@ function render(){
     dentro ? `${periodo}, faltam ${n-iHoje} dia${n-iHoje===1?'':'s'}` :
     encerrado ? `${periodo}, encerrada` : `começa em ${fmtD(c.inicio)}`;
   document.getElementById('regras').innerHTML =
-    `<span class="rg">Orçamento <b>${k(c.orcamento)}</b></span>`+
+    (baseF?`<span class="rg">Meta <b>${k(c.orcamento)}</b> em compras novas</span>`:`<span class="rg">Orçamento <b>${k(c.orcamento)}</b></span>`)+
     (extras.length?`<span class="rg">+ <b>${k(extrasTot)}</b> extra (${extras.map(e=>e.motivo).join("; ")})</span>`:"")+
     (c.limiteConfirmado===false?`<span class="aviso">limite a confirmar</span>`:'')+
-    (fixo>0?`<span class="rg">parcelas <b>${k(fixo)}</b>, livre <b>${k(orcVar)}</b></span>`:'')+
+    (fixo>0?`<span class="rg">${baseF?'já comprometido':'parcelas'} <b>${k(fixo)}</b>, livre <b>${k(orcVar)}</b></span>`:'')+
     `<span class="rg"><b>${k(qUtil)}</b> por dia útil</span><span class="rg"><b>${k(qFds)}</b> sáb e dom</span>`+
     (c.checkpoints?`<span class="rg">cerca de <b>${k(semana)}</b> por semana</span>`:'');
   const fch=fechadas();
@@ -1425,7 +1598,8 @@ function render(){
   const mTQ=mediaDe(tq), mOut=mediaDe(outros);
 
   /* parcelas já comprometidas para o próximo ciclo */
-  const comp=comprometidoProximo(c);
+  const fProx=(iBase()>=0)?faturaFutura(ciC+1):null;
+  const comp=fProx?{total:fProx.total,n:fProx.itens.length,lista:fProx.itens,fut:true}:comprometidoProximo(c);
 
   /* cartão principal */
   const stc = cor==='var(--bad)'?'bad':cor==='var(--warn)'?'warn':'ok';
@@ -1512,7 +1686,15 @@ function render(){
       ${chkHtml}
     </div>`;
   }
-  const herd=parcelasHerdadas(c), herdTot=herd.reduce((s,l)=>s+l.valor,0);
+  const herd=baseF?[]:parcelasHerdadas(c), herdTot=herd.reduce((s,l)=>s+l.valor,0);
+  if(baseF){
+    cards+=`
+    <div class="card" id="cardParcelas" style="scroll-margin-top:16px;grid-column:1/-1">
+      <div class="lbl">Já estava na fatura quando ela abriu</div>
+      ${linhasCartoes(baseF)}
+      <div class="note">A meta de ${brl(c.orcamento)} vale para as compras novas, por cima deste valor. Limite da fatura: <b>${brl(orcTotal)}</b>.</div>
+    </div>`;
+  }
   if(herd.length){
     cards+=`
     <div class="card" id="cardParcelas" style="scroll-margin-top:16px">
@@ -1526,7 +1708,7 @@ function render(){
     <div class="card"${herd.length?'':' id="cardParcelas" style="scroll-margin-top:16px"'}>
       <div class="lbl">Parcelas para a próxima fatura</div>
       <div class="val" style="color:var(--warn)">${brl(comp.total)}</div>
-      <div class="note">${comp.n} compra(s) desta fatura que continuam na próxima — informativo, fora do orçamento</div>
+      <div class="note">${comp.fut?`${comp.n} parcela(s) já lançadas na próxima fatura — toque no mês seguinte, no topo, para ver a lista`:`${comp.n} compra(s) desta fatura que continuam na próxima — informativo, fora do orçamento`}</div>
     </div>`;
   }
   if(c.checkpoints && tq.length && outros.length){
@@ -1543,7 +1725,7 @@ function render(){
   document.getElementById('sw1').style.background=cor;
 
   desenharGrafico(c,DIAS,cotaDia,plano,porDiaMap,iHoje,dentro,encerrado,cor,gasto,fixo,orcTotal);
-  desenharCategorias(c,TODOS,gasto);
+  desenharCategorias(c,TODOS,gasto-baseTot);
   desenharTabela(c,TODOS,cotaDia);
 
   document.getElementById('foot').innerHTML =
