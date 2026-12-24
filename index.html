@@ -262,7 +262,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 102 de 24/12/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 103 de 24/12/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -376,17 +376,17 @@
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
 const ATUALIZADO = "24/12/2026";
-const VERSAO     = "102";   // muda a cada publicação — o aviso de atualização compara este número
+const VERSAO     = "103";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
 const MESES = [
-  /* renda: set e out/26 como estavam; nov/26 em diante = "Total de Entradas" da planilha (lida em 11/11/2026) */
+  /* renda: set e out/26 como estavam; nov e dez/26 = planilha lida em 11/11/2026; jan/27 em diante = "Total de Entradas" da planilha de 24/12/2026 */
   { id:"2026-09", label:"Set/26", renda:69700 },
   { id:"2026-10", label:"Out/26", renda:69700 },
   { id:"2026-11", label:"Nov/26", renda:82300 },
   { id:"2026-12", label:"Dez/26", renda:82000 },
-  { id:"2027-01", label:"Jan/27", renda:82200 },
+  { id:"2027-01", label:"Jan/27", renda:83200 },
   { id:"2027-02", label:"Fev/27", renda:82200 },
   { id:"2027-03", label:"Mar/27", renda:80900 },
   { id:"2027-04", label:"Abr/27", renda:80900 },
@@ -422,17 +422,20 @@ const CONTAS_DEF = [
 ];
 /* valores por conta, na ordem de MESES (set/26..dez/27). 0 = a conta não existe naquele mês. */
 const VALORES = {
-  /* set e out/26: valores já ajustados à mão (boletos reais). nov/26 → dez/27: planilha "Projeção Mensal" lida em 11/11/2026. */
+  /* set e out/26: valores já ajustados à mão (boletos reais). nov e dez/26: planilha "Projeção Mensal" lida em 11/11/2026.
+     jan/27 → dez/27: planilha relida em 24/12/2026 (pedido do Tales), MENOS os cartões: Itaú, Nubank, Rico e Porto de fev/27 em diante
+     são calculados pelo site a partir das faturas (syncCartoesContas); em jan/27 o Itaú é a estimativa do site e
+     Nubank/Rico/Porto ainda são os da planilha (não há fatura deles de janeiro aqui). */
   "aluguel-apto":  [19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700,19700],
   "cartao-itau":   [0,32250.72,28959.12,26223.50,10726.92,3514,1426,841,452,360,244,153,97,0,0,0],
-  "cartao-nubank": [7240,7000,7530.7,6690.05,5390.05,4739.3,3716.67,2643.79,2248.07,1636.66,1636.66,1636.66,0,0,0,0],
+  "cartao-nubank": [7240,7000,7530.7,6690.05,6330,4739.3,3716.67,2643.79,2248.07,1636.66,1636.66,1636.66,0,0,0,0],
   "escola-miguel": [5957,5957,7725.85,7725.85,4724.42,4724.42,4724.42,6493.27,6493.27,6493.27,6493.27,6493.27,6493.27,6493.27,6493.27,6493.27],
-  "sala-nicolle":  [3156.14,4000,3184.69,3200,3500,3500,3500,3500,3500,3500,3500,3500,3500,3500,3500,3500],
+  "sala-nicolle":  [3156.14,4000,3184.69,3200,3200,3200,3200,3200,3200,3200,3200,3200,3500,3500,3500,3500],
   "financ-carro":  [2877,2877,2877,2877,2877,2877,2877,2877,2877,2877,2877,2877,2877,0,0,0],
-  "consorcio-400": [2574.39,2574.39,2681.15,2574.39,2574.39,2574.39,2574.39,2574.39,2574.39,2574.39,2574.39,2574.39,2574.39,2574.39,2574.39,2574.39],
+  "consorcio-400": [2574.39,2574.39,2681.15,2574.39,2681.15,2681.15,2681.15,2681.15,2681.15,2681.15,2681.15,2681.15,2681.15,2681.15,2681.15,2681.15],
   "diarista":      [2430,2430,5580,5930,5930,5930,5930,5930,5930,5930,5930,5930,5930,5930,5930,5930],
   "pix-geral":     [1400,1500,1500,1500,1000,1000,1000,1000,1500,0,0,0,0,0,0,0],
-  "cartao-rico":   [1315,89,743.78,743.78,44.9,44.9,44.9,44.9,44.9,44.9,44.9,44.9,44.9,44.9,44.9,44.9],
+  "cartao-rico":   [1315,89,743.78,743.78,800,44.9,44.9,44.9,44.9,44.9,44.9,44.9,44.9,44.9,44.9,44.9],
   "personal":      [900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900],
   "pos-nicolle":   [848,848,831.04,848,848,848,0,0,0,0,0,0,0,0,0,0],
   "consorcio-50":  [711.5,711.5,744.09,744.09,744.09,744.09,744.09,744.09,744.09,744.09,744.09,744.09,744.09,744.09,744.09,744.09],
@@ -440,7 +443,7 @@ const VALORES = {
   "luz":           [361.34,300,474.2,450,500,500,500,500,500,500,500,500,500,500,500,500],
   "cartao-porto":  [101,300,67.5,100,100,100,100,100,100,100,100,100,100,100,100,100],
   "internet":      [156,166,156,156,156,156,156,156,156,156,156,156,156,156,156,156],
-  "compras-pix":   [0,0,0,0,1500,1500,1500,1500,1500,0,0,0,0,0,0,0],
+  "compras-pix":   [0,0,0,0,1470,1470,1470,1470,1470,0,0,0,0,0,0,0],
 };
 /* cobranças e comprovantes oficiais embutidos pelo Claude, por "mesId:contaId":
    OFICIAL["2026-09:aluguel-apto"] = { cobranca:{tipo:"pix"|"barras"|"arquivo", texto?, dataUri?,
@@ -1354,6 +1357,24 @@ function linhasCartoes(f){
     f.outros.map(o=>`<div class="fut-row"><span>${o.nome}<small>${o.real?'fatura informada':o.itens.length?`${o.itens.length} parcela${o.itens.length===1?'':'s'} já lançada${o.itens.length===1?'':'s'}`:o.valor===null?'':'sem parcelas, entra no fim do mês'}</small></span>${o.valor===null?'<b class="esp">aguardando fatura</b>':`<b>${brl(o.valor)}</b>`}</div>`).join('')+
     `<div class="fut-row tot"><span>Total já comprometido</span><b>${brl(f.total)}</b></div>`;
 }
+/* Contas do mês: as linhas dos cartões saem das faturas que o site já tem (pedido do Tales em 24/12/2026).
+   fev/27 em diante: Itaú = parcelas já lançadas + compras novas do ciclo; Nubank, Rico e Porto = PARC_EXTRA / FATURAS_EXTRA.
+   jan/27 (fatura que fecha em 25/12): Itaú = compras do ciclo + parcelas de faturas anteriores + anuidade (estimativa até vir a fatura real). */
+function syncCartoesContas(){
+  const ib=iBase(); if(ib<0) return;
+  const r2=v=>Math.round(v*100)/100, mapa={nubank:'cartao-nubank',rico:'cartao-rico',porto:'cartao-porto'};
+  const novasDe=c=>c?c.lanc.concat(locais().filter(l=>l.data>=c.inicio&&l.data<=c.fim)).reduce((a,l)=>a+l.valor,0):0;
+  MESES.forEach((m,mi)=>{
+    const [a,mm]=m.id.split('-').map(Number), i=ib+((a-2027)*12+(mm-2));
+    if(i===ib-1 && CICLOS[i]){
+      VALORES['cartao-itau'][mi]=r2(novasDe(CICLOS[i])+parcelasHerdadas(CICLOS[i]).reduce((x,l)=>x+l.valor,0)+105);
+      return;
+    }
+    const f=faturaFutura(i); if(!f) return;
+    VALORES['cartao-itau'][mi]=r2(f.itau+novasDe(CICLOS[i]));
+    f.outros.forEach(o=>{ if(VALORES[mapa[o.id]]) VALORES[mapa[o.id]][mi]=r2(o.valor||0); });
+  });
+}
 let futSel=0;   /* 0 = fatura vigente; 1, 2… = faturas seguintes (seletor no topo do Início) */
 
 let ativo = null, tela='inicio', contasSub='pag';
@@ -1480,6 +1501,7 @@ function render(){
   document.getElementById('viewPag').style.display     = emContas&&contasSub==='pag'?'block':'none';
   document.getElementById('viewGer').style.display     = emContas&&contasSub==='ger'?'block':'none';
   if(emContas){
+    syncCartoesContas();
     document.getElementById('saud').textContent='Boletos e contas fixas';
     document.getElementById('titulo').textContent='Contas';
     if(contasSub==='pag') renderPagamentos(); else renderGeral();
