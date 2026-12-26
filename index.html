@@ -262,7 +262,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 106 de 26/12/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 107 de 26/12/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -376,7 +376,7 @@
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
 const ATUALIZADO = "26/12/2026";
-const VERSAO     = "106";   // muda a cada publicação — o aviso de atualização compara este número
+const VERSAO     = "107";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -966,7 +966,7 @@ const CICLOS = [
     /* Fatura de JANEIRO: do dia seguinte ao fechamento da Dez (23/11) até 25/12 (ampliada em 24/12; antes 23/12).
        Meta R$ 15.000 (Tales, 26/11) → pesos 5:4 → ≈ R$ 528 por dia útil · ≈ R$ 423 por dia de fim de semana (22 úteis + 8 fds). */
     /* 24/12: Tales pediu para ampliar até 25/12 (melhor dia de compra da fatura Fev = 26/12) → 24 úteis + 8 fds → ≈ R$ 493 / ≈ R$ 395. */
-    id:"dez", label:"Jan", inicio:"2026-11-24", fim:"2026-12-25",
+    id:"dez", label:"Jan", inicio:"2026-11-24", fim:"2026-12-24",   /* o banco fechou em 25/12, mas as compras do próprio dia 25 já caíram na fatura seguinte */
     /* FECHADA: fatura real do Itaú (PDF de 26/12/2026) conferida linha a linha; os lançamentos abaixo batem com ela (142 compras novas). */
     fatura:{ total:28314.69, novas:16593.62, anteriores:12051.82, creditos:330.75, venc:"2027-01-01" },
     orcamento:15000, wUtil:5, wFds:4, limiteConfirmado:true,
@@ -1123,12 +1123,22 @@ const CICLOS = [
   {
     /* Fatura de FEVEREIRO: 26/12 (melhor dia de compra, dito pelo Tales em 24/12) → 25/01 (fechamento previsto — conferir).
        Meta R$ 15.000 em COMPRAS NOVAS, acima do que já estiver comprometido no fechamento (Tales, 24/12): o ciclo começa
-       no valor já comprometido (PARC_BASE + FATURAS_EXTRA) e o limite é esse valor + 15.000. 21 úteis + 10 fds → ≈ R$ 517 por dia útil · ≈ R$ 414 por dia de fds. */
-    id:"jan", label:"Fev", inicio:"2026-12-26", fim:"2027-01-25",
+       no valor já comprometido (PARC_BASE + FATURAS_EXTRA) e o limite é esse valor + 15.000. 22 úteis + 10 fds → ≈ R$ 500 por dia útil · ≈ R$ 400 por dia de fds.
+       Início em 25/12: as compras do dia do fechamento (25/12) não entraram na fatura de janeiro (PDF) — caem nesta. */
+    id:"jan", label:"Fev", inicio:"2026-12-25", fim:"2027-01-25",
     orcamento:15000, wUtil:5, wFds:4, limiteConfirmado:true,
-    regras:["≈ R$ 517 por dia útil · ≈ R$ 414 por dia de fim de semana","checkpoints 25→20% · 50→50% · 75→75% · 90→90%","monitorar terças e quintas"],
+    regras:["≈ R$ 500 por dia útil · ≈ R$ 400 por dia de fim de semana","checkpoints 25→20% · 50→50% · 75→75% · 90→90%","monitorar terças e quintas"],
     checkpoints:true,
     lanc:[
+      { data:"2026-12-25", desc:"Vetstecnologia", quem:"Tales", valor:13.00, cat:"Compras" },
+      { data:"2026-12-25", desc:"Clube Latam Pass", quem:"Tales", valor:356.80, cat:"Assinaturas" },
+      { data:"2026-12-25", desc:"99food", quem:"Tales", valor:119.49, cat:"Alimentação" },
+      { data:"2026-12-25", desc:"Uber", quem:"Tales", valor:88.70, cat:"Transporte" },
+      { data:"2026-12-25", desc:"Linker", quem:"Tales", valor:144.00, cat:"Alimentação" },
+      { data:"2026-12-26", desc:"India Bijuteria e Acessórios", quem:"Nicolle", valor:71.53, parc:{n:1,de:3,total:214.60}, cat:"Compras" },
+      { data:"2026-12-26", desc:"Turi Brasil Store", quem:"Nicolle", valor:356.50, parc:{n:1,de:3,total:1069.50}, cat:"Compras" },
+      { data:"2026-12-26", desc:"Mix Perfumaria", quem:"Nicolle", valor:70.49, cat:"Cuidados" },
+      { data:"2026-12-26", desc:"Pb *Liquidz", quem:"Nicolle", valor:108.27, parc:{n:1,de:3,total:324.80}, cat:"Compras" },
     ]
   }
 ];
@@ -1231,7 +1241,7 @@ function chkPermitido(p){ for(let i=1;i<CHK.length;i++){ if(p<=CHK[i][0]){
    Cada item é a parcela n de `de`; na fatura seguinte vira n+1, e some quando passa de `de`.
    Compras parceladas com data POSTERIOR a `corte` entram sozinhas, a partir do `lanc` dos ciclos.
    Ao receber um novo arquivo de fatura futura: substituir `itens`, `ciclo` e `corte`. */
-const PARC_BASE = { ciclo:"jan", corte:"2026-12-25", itens:[
+const PARC_BASE = { ciclo:"jan", corte:"2026-12-24", itens:[
     { data:"2026-02-08", desc:"Amazonmktplc *finoinoxi", n:11, de:12, valor:58.25, quem:"Nicolle" },
     { data:"2026-02-27", desc:"Amazon Br", n:10, de:10, valor:124.99, quem:"Nicolle" },
     { data:"2026-03-19", desc:"Buzinari", n:10, de:10, valor:451.00, quem:"Nicolle" },
