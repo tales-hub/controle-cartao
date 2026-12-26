@@ -262,7 +262,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 105 de 26/12/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 106 de 26/12/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -376,7 +376,7 @@
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
 const ATUALIZADO = "26/12/2026";
-const VERSAO     = "105";   // muda a cada publicação — o aviso de atualização compara este número
+const VERSAO     = "106";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -1527,14 +1527,17 @@ function render(){
   document.getElementById('regras').style.display='';
   if(tela==='inicio'){
     const iVig=CICLOS.findIndex(x=>x.id===cicloVigente());
-    const ops=[{i:iVig,nome:NOMES[CICLOS[iVig].label]||CICLOS[iVig].label}];
-    for(let i=iVig+1;i<iVig+12;i++){ const f=faturaFutura(i); if(!f||f.total<=0) break; ops.push({i,nome:NOMES[f.label]||f.label,f}); }
-    if(futSel>=ops.length) futSel=0;
-    cp.innerHTML = ops.length>1 ? ops.map((o,x)=>`<button class="pchip${x===futSel?' on':''}" data-x="${x}">${o.nome.replace(/^./,m=>m.toUpperCase())}</button>`).join('') : '';
+    /* futSel = deslocamento em relação à fatura vigente: -1 = a que acabou de fechar, 0 = vigente, 1, 2… = seguintes */
+    const ops=[];
+    if(iVig>0) ops.push({off:-1,i:iVig-1,nome:NOMES[CICLOS[iVig-1].label]||CICLOS[iVig-1].label});
+    ops.push({off:0,i:iVig,nome:NOMES[CICLOS[iVig].label]||CICLOS[iVig].label});
+    for(let i=iVig+1;i<iVig+12;i++){ const f=faturaFutura(i); if(!f||f.total<=0) break; ops.push({off:i-iVig,i,nome:NOMES[f.label]||f.label,f}); }
+    let sel=ops.find(o=>o.off===futSel); if(!sel){ futSel=0; sel=ops.find(o=>o.off===0); }
+    cp.innerHTML = ops.length>1 ? ops.map(o=>`<button class="pchip${o.off===futSel?' on':''}" data-x="${o.off}">${o.nome.replace(/^./,m=>m.toUpperCase())}</button>`).join('') : '';
     cp.querySelectorAll('.pchip').forEach(b=>b.onclick=()=>{ futSel=+b.dataset.x; render(); window.scrollTo(0,0); });
-    if(futSel>0 && ops[futSel].i<CICLOS.length){ c=CICLOS[ops[futSel].i]; }   /* fatura seguinte já criada: tela completa, igual à vigente */
+    if(futSel!==0 && sel.i<CICLOS.length){ c=CICLOS[sel.i]; }   /* fatura fechada ou seguinte já criada: tela completa, igual à vigente */
     else if(futSel>0){
-      const f=ops[futSel].f;
+      const f=sel.f;
       const pt=v=>{ const [a,b]=brl(v).split(','); return `${a}<small>,${b}</small>`; };
       const falta=f.outros.filter(o=>o.valor===null).map(o=>o.nome);
       document.getElementById('viewCartao').style.display='none';
