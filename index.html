@@ -262,7 +262,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 108 de 28/12/2026</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 109 de 31/12/2026</p>
 
 <div id="gate">
   <div class="box">
@@ -375,8 +375,8 @@
 
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
-const ATUALIZADO = "28/12/2026";
-const VERSAO     = "108";   // muda a cada publicação — o aviso de atualização compara este número
+const ATUALIZADO = "31/12/2026";
+const VERSAO     = "109";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -1150,6 +1150,19 @@ const CICLOS = [
       { data:"2026-12-27", desc:"Clube Livelo", quem:"Tales", valor:129.90, cat:"Assinaturas" },
       { data:"2026-12-27", desc:"iFood — Qualitta Food Service", quem:"Tales", valor:360.01, cat:"Alimentação" },
       { data:"2026-12-28", desc:"Av São Paulo", quem:"Tales", valor:402.75, cat:"Mercado" },
+      { data:"2026-12-28", desc:"Juciene Bernardino (feira)", quem:"Tales", valor:40.00, cat:"Mercado" },
+      { data:"2026-12-28", desc:"iFood — Old Is Cool Burger", quem:"Tales", valor:222.49, cat:"Alimentação" },
+      { data:"2026-12-29", desc:"Shopee *shpstecnologia", quem:"Nicolle", valor:79.84, parc:{n:1,de:4,total:319.36}, cat:"Compras" },
+      { data:"2026-12-29", desc:"Melissa Vilas Boas", quem:"Tales", valor:165.00, cat:"Mercado" },
+      { data:"2026-12-29", desc:"Angeloni Super", quem:"Tales", valor:552.40, cat:"Mercado" },
+      { data:"2026-12-29", desc:"iFood — Dimed (farmácia)", quem:"Tales", valor:32.96, parc:{n:1,de:6,total:197.76}, cat:"Saúde" },
+      { data:"2026-12-29", desc:"Latam Airlines", quem:"Tales", valor:60.62, cat:"Lazer" },
+      { data:"2026-12-30", desc:"iFood — Cobasi", quem:"Nicolle", valor:50.99, parc:{n:1,de:3,total:152.97}, cat:"Pet" },
+      { data:"2026-12-30", desc:"Cobasi Maringá", quem:"Tales", valor:28.98, cat:"Pet" },
+      { data:"2026-12-30", desc:"Vitinho Parque", quem:"Tales", valor:30.00, cat:"Lazer" },
+      { data:"2026-12-30", desc:"Ingá Gelateria", quem:"Tales", valor:32.00, cat:"Alimentação" },
+      { data:"2026-12-31", desc:"Thays Pelegrini Alvare", quem:"Tales", valor:76.33, parc:{n:1,de:3,total:229.00}, cat:"Compras" },
+      { data:"2026-12-31", desc:"Av São Paulo", quem:"Tales", valor:151.90, cat:"Mercado" },
     ]
   }
 ];
