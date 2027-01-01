@@ -262,7 +262,7 @@
 
 <!-- marcador estático da versão: fica no HTML puro para dar para conferir a publicação
      de fora, sem executar JavaScript. Deve bater com a constante VERSAO no script. -->
-<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 110 de 01/01/2027</p>
+<p id="marcaVersao" style="position:absolute;left:-9999px;top:auto">marcador-de-publicacao versao 111 de 01/01/2027</p>
 
 <div id="gate">
   <div class="box">
@@ -312,6 +312,7 @@
     <span><i class="swatch" style="background:var(--band);height:10px;width:10px;border-radius:3px"></i> sábado e domingo</span>
   </div>
   <div id="chartWrap"><div id="chart"></div><div id="tip"></div></div>
+  <button type="button" id="btnZoom" style="display:none;margin-top:10px;font-size:13px;font-weight:700;color:var(--brand);padding:8px 0"></button>
 </div>
 </div>
 
@@ -376,7 +377,7 @@
 <script>
 /* ====== DADOS OFICIAIS (atualizados pelo Claude) ====== */
 const ATUALIZADO = "01/01/2027";
-const VERSAO     = "110";   // muda a cada publicação — o aviso de atualização compara este número
+const VERSAO     = "111";   // muda a cada publicação — o aviso de atualização compara este número
 
 /* Contas do mês — fonte: planilha "projecao mensal" (set./26 → mai./27).
    Cada fatura mensal cobre do dia 26 do mês anterior ao dia 25 do mês do rótulo. */
@@ -1862,37 +1863,49 @@ function render(){
 }
 
 /* ---------- gráfico ---------- */
+let grafZoom=true;   /* pedido do Tales (01/01/2027): na fatura vigente, mostrar só 5 dias para trás e 5 para frente */
 function desenharGrafico(c,DIAS,cotaDia,plano,porDiaMap,iHoje,dentro,encerrado,cor,gasto,fixo,orcTotal){
   const W=760,H=250,ML=64,MR=16,MT=20,MB=40, iw=W-ML-MR, ih=H-MT-MB;
   const n=DIAS.length;
-  const x=i=>ML+(n<=1?iw/2:i/(n-1)*iw);
-  const maxY=Math.max(orcTotal||c.orcamento,gasto)*1.05;
-  const y=v=>MT+ih-(v/maxY)*ih;
   const ate=encerrado?n-1:(dentro?iHoje:-1);
   const real=[]; let s=fixo||0;
   for(let i=0;i<=ate;i++){ s+=porDiaMap[DIAS[i]]||0; real.push(s); }
+  const zoom=grafZoom&&dentro&&n>11;
+  const A=zoom?Math.max(0,iHoje-5):0, B=zoom?Math.min(n-1,iHoje+5):n-1, vis=i=>i>=A&&i<=B;
+  const x=i=>ML+(B<=A?iw/2:(i-A)/(B-A)*iw);
+  let minY=0, maxY=Math.max(orcTotal||c.orcamento,gasto)*1.05;
+  if(zoom){
+    const vals=plano.slice(A,B+1).concat(real.slice(A,ate+1));
+    const lo=Math.min(...vals), hi=Math.max(...vals), folga=Math.max((hi-lo)*.12,50);
+    minY=Math.max(0,lo-folga); maxY=hi+folga;
+  }
+  const y=v=>MT+ih-((v-minY)/(maxY-minY))*ih;
+  const bz=document.getElementById('btnZoom');
+  if(bz){ bz.style.display=(dentro&&n>11)?'':'none'; bz.textContent=zoom?'Ver o ciclo inteiro':'Ver só 5 dias antes e depois';
+    bz.onclick=()=>{ grafZoom=!grafZoom; render(); }; }
 
   let g='';
-  DIAS.forEach((dt,i)=>{ if(!ehFds(dt)) return;
-    const meio=(n<=1?iw:iw/(n-1)), x0=Math.max(x(i)-meio/2,ML);
+  DIAS.forEach((dt,i)=>{ if(!ehFds(dt)||!vis(i)) return;
+    const meio=(B<=A?iw:iw/(B-A)), x0=Math.max(x(i)-meio/2,ML);
     g+=`<rect x="${x0}" y="${MT}" width="${Math.min(meio,W-MR-x0)}" height="${ih}" fill="var(--band)"/>`;});
-  [0,.25,.5,.75,1].forEach(f=>{ const v=maxY*f;
+  [0,.25,.5,.75,1].forEach(f=>{ const v=minY+(maxY-minY)*f;
     g+=`<line x1="${ML}" y1="${y(v)}" x2="${W-MR}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/>`+
        `<text x="${ML-9}" y="${y(v)+5}" text-anchor="end" font-size="14" fill="var(--muted)">${(v/1000).toFixed(1).replace('.',',')}k</text>`;});
-  g+=`<polyline points="${plano.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none"
+  g+=`<polyline points="${plano.map((v,i)=>vis(i)?`${x(i)},${y(v)}`:'').filter(Boolean).join(' ')}" fill="none"
         stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" opacity=".85"/>`;
   if(real.length){
-    g+=`<polygon points="${x(0)},${y(0)} ${real.map((v,i)=>`${x(i)},${y(v)}`).join(' ')} ${x(real.length-1)},${y(0)}" fill="${cor}" opacity=".12"/>`;
-    g+=`<polyline points="${real.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none"
+    const rp=real.map((v,i)=>vis(i)?`${x(i)},${y(v)}`:'').filter(Boolean).join(' ');
+    g+=`<polygon points="${x(A)},${y(minY)} ${rp} ${x(Math.min(real.length-1,B))},${y(minY)}" fill="${cor}" opacity=".12"/>`;
+    g+=`<polyline points="${rp}" fill="none"
           stroke="${cor}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-    const passo=Math.ceil(n/16);
-    real.forEach((v,i)=>{ if(i%passo===0||i===real.length-1)
+    const passo=Math.ceil((B-A+1)/16);
+    real.forEach((v,i)=>{ if(vis(i)&&(i%passo===0||i===real.length-1))
       g+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${cor}" stroke="var(--panel)" stroke-width="2"/>`;});
   }
   const rotDia=['dom','seg','ter','qua','qui','sex','sáb'];
-  const passoRot=n>20?3:n>12?2:1;
+  const nv=B-A+1, passoRot=nv>20?3:nv>12?2:1;
   DIAS.forEach((dt,i)=>{
-    if(i%passoRot!==0&&i!==n-1) return;
+    if(!vis(i)||((i-A)%passoRot!==0&&i!==B)) return;
     const dd=d(dt);
     g+=`<text x="${x(i)}" y="${H-17}" text-anchor="middle" font-size="13" fill="var(--muted)">${String(dd.getDate()).padStart(2,'0')}</text>`+
        `<text x="${x(i)}" y="${H-3}" text-anchor="middle" font-size="11" fill="var(--muted)" opacity=".8">${rotDia[dd.getDay()]}</text>`;});
@@ -1901,7 +1914,7 @@ function desenharGrafico(c,DIAS,cotaDia,plano,porDiaMap,iHoje,dentro,encerrado,c
        `<text x="${x(iHoje)}" y="${MT-4}" text-anchor="middle" font-size="12" font-weight="600" fill="${cor}">hoje</text>`;
   }
   g+=`<line id="cross" x1="0" y1="${MT}" x2="0" y2="${MT+ih}" stroke="var(--muted)" stroke-width="1" opacity="0"/>`;
-  DIAS.forEach((dt,i)=>{ const meio=(n<=1?iw:iw/(n-1));
+  DIAS.forEach((dt,i)=>{ if(!vis(i)) return; const meio=(B<=A?iw:iw/(B-A));
     g+=`<rect class="hit" data-i="${i}" x="${x(i)-meio/2}" y="${MT}" width="${meio}" height="${ih}" fill="transparent"/>`;});
 
   document.getElementById('chart').innerHTML =
